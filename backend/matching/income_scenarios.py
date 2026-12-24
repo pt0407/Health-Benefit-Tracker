@@ -29,7 +29,7 @@ def income_grid(current: int, fpl: int) -> list[int]:
 
 
 def build_income_scenarios(profile: UserProfile, programs: list[Program]) -> IncomeScenariosResponse:
-    fpl = fpl_for_household(profile.household_size)
+    fpl = fpl_for_household(profile.household_size, profile.state)
     matcher = EligibilityMatcher(insurance_agent=None, programs=programs)
     seen: dict[str, ScenarioProgram] = {}
     scenarios = []
