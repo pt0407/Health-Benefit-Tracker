@@ -4,9 +4,12 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import DocumentItem from "../components/documents/DocumentItem.jsx";
+import DocumentUpload from "../components/documents/DocumentUpload.jsx";
 import Icon from "../components/shared/Icon.jsx";
 import LoadingScreen from "../components/ui/LoadingScreen.jsx";
-import { Alert, Button, LinkButton } from "../components/ui/index.jsx";
+import { Alert, Button, LinkButton, TextField } from "../components/ui/index.jsx";
+import { canCheck } from "../lib/documentCheck.js";
+import { setHolderName, useDocumentFiles } from "../lib/documentFiles.js";
 import { buildChecklist, readyPrograms } from "../lib/documents.js";
 import { enrich } from "../lib/programMeta.js";
 import { useProgramCatalog } from "../lib/useProgramCatalog.js";
@@ -22,6 +25,7 @@ export default function Documents() {
   const catalog = useProgramCatalog();
   const result = useMemo(() => getResults(scope)?.result, [scope]);
   const [have, setHave] = useState(() => getDocumentsReady(scope));
+  const { name } = useDocumentFiles();
 
   const checklist = useMemo(
     () => buildChecklist((result?.matched_programs ?? []).map((m) => enrich(m, catalog.byId))),
@@ -44,8 +48,9 @@ export default function Documents() {
   const done = papers.filter((k) => have[k.id]).length;
   const top = papers[0];
 
-  function toggle(id) {
-    const next = { ...have, [id]: !have[id] };
+  function mark(id, value) {
+    // Read the saved ticks again: a file check can finish after other boxes were ticked.
+    const next = { ...getDocumentsReady(scope), [id]: value };
     setHave(next);
     saveDocumentsReady(scope, next);
   }
@@ -76,8 +81,28 @@ export default function Documents() {
               {done} of {papers.length} ready. {ready.length > 0 && `You have what ${plural(ready.length, "program")} ${ready.length === 1 ? "asks" : "ask"} for.`}
             </p>
           </div>
-          <ul className="mt-4 divide-y divide-divider border-y border-divider">
-            {papers.map((k) => <DocumentItem key={k.id} item={k} checked={!!have[k.id]} onToggle={() => toggle(k.id)} />)}
+          <div className="mt-5 rounded-2xl bg-primary-light p-5 print:hidden sm:p-6">
+            <h3 className="text-lg">Have a photo or PDF? Civis can check it</h3>
+            <p className="mt-1 max-w-[65ch]">
+              Civis looks for the right kind of paper, an old or expired date, and your name. Your files are read on this device and never uploaded.
+              They are gone when you close this tab. The check can make mistakes, and the agency has the final say.
+            </p>
+            <TextField
+              id="holder-name"
+              label="Your full name (optional)"
+              hint="Only used to look for your last name on each file. Not saved."
+              className="mt-4 max-w-sm"
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setHolderName(e.target.value)}
+            />
+          </div>
+          <ul className="mt-6 divide-y divide-divider border-y border-divider">
+            {papers.map((k) => (
+              <DocumentItem key={k.id} item={k} checked={!!have[k.id]} onToggle={() => mark(k.id, !have[k.id])}>
+                {canCheck(k.id) && <DocumentUpload kind={k} onLooksGood={() => mark(k.id, true)} />}
+              </DocumentItem>
+            ))}
           </ul>
         </section>
       )}

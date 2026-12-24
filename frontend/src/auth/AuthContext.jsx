@@ -4,6 +4,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { checkSignIn, checkSignUp } from "../lib/credentials.js";
 import { readJSON, removeKey, writeJSON } from "../lib/storage.js";
 import { addTrackerEntry, mergeGuestInto, takePendingApply } from "../lib/userData.js";
+import { clearFiles } from "../lib/documentFiles.js";
 
 const AuthContext = createContext(null);
 
@@ -41,6 +42,7 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(() => {
     removeKey("session");
+    clearFiles();
     setUser(null);
   }, []);
 
