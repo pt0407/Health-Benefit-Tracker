@@ -19,19 +19,50 @@ Record semantics (see CLAUDE.md "Person 2 data and RAG guidance"):
 
 import re
 from datetime import datetime, timezone
-from typing import Optional
+from typing import NamedTuple, Optional
 
 from models.match_result import ActionStep, MatchedProgram, MatchResponse
 from models.program import Program
 from models.user_profile import UserProfile
 
-# HHS 2026 poverty guidelines, 48 contiguous states + DC (Texas).
-# Source: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines
+# HHS 2026 poverty guidelines, 48 contiguous states + DC.
+# Source: https://www.federalregister.gov/documents/2026/01/15/2026-00755
 FEDERAL_POVERTY_LEVELS_2026 = {
     1: 15960, 2: 21640, 3: 27320, 4: 33000,
     5: 38680, 6: 44360, 7: 50040, 8: 55720,
 }
 _EXTRA_PERSON_ADD = 5680
+# Alaska and Hawaii have their own guidelines: (one person, each extra person).
+_STATE_POVERTY_LEVELS_2026 = {"AK": (19950, 7100), "HI": (18360, 6530)}
+
+HOME_STATE = "TX"
+
+
+class NationalVersion(NamedTuple):
+    """How a record written for Texas applies in the other states."""
+    income_limit_pct_fpl: float
+    application_url: str
+    reason_note: str
+
+
+# These federal records carry Texas income limits and Texas application links.
+NATIONAL_VERSIONS = {
+    "snap_federal": NationalVersion(
+        130, "https://www.fna.usda.gov/snap/state-directory",
+        "this uses the basic federal limit, and your state may allow a higher income"),
+    "wic_federal": NationalVersion(
+        185, "https://www.fns.usda.gov/wic/applicant-participant/apply",
+        "it covers pregnant women and children under 5"),
+    "liheap_federal": NationalVersion(
+        150, "https://liheapch.acf.hhs.gov/search-tool/",
+        "your state sets its own limit, which may be lower or higher"),
+}
+# Medicaid rules differ too much between states to reuse the Texas record.
+TEXAS_RULES_ONLY = {"medicaid_federal"}
+OTHER_STATE_WARNING = (
+    "Civis checks federal programs in every state, but state programs and Medicaid "
+    "only in Texas. Your state may offer more help. Apply for Medicaid, CHIP or a "
+    "health plan at https://www.healthcare.gov, or call 2-1-1 to ask about local programs.")
 
 # How close (in % FPL points) income must be to a limit to warn about a cliff.
 NEAR_THRESHOLD_PCT = 10
@@ -42,10 +73,29 @@ _PCT_FIGURE = re.compile(r"\d+(?:\.\d+)?\s*%")
 _DOLLAR_TESTED = re.compile(r"income is tested in dollars|in dollars", re.IGNORECASE)
 
 
-def fpl_for_household(size: int) -> int:
+def fpl_for_household(size: int, state: str = HOME_STATE) -> int:
+    if state.upper() in _STATE_POVERTY_LEVELS_2026:
+        first, extra = _STATE_POVERTY_LEVELS_2026[state.upper()]
+        return first + extra * (size - 1)
     if size <= 8:
         return FEDERAL_POVERTY_LEVELS_2026[size]
     return FEDERAL_POVERTY_LEVELS_2026[8] + _EXTRA_PERSON_ADD * (size - 8)
+
+
+def program_for_state(program: Program, state: str) -> Optional[Program]:
+    """The record as it applies in this state, or None when it doesn't apply there."""
+    if state.upper() == HOME_STATE:
+        return program
+    if program.program_id.endswith("_tx") or program.program_id in TEXAS_RULES_ONLY:
+        return None
+    national = NATIONAL_VERSIONS.get(program.program_id)
+    if national is None:
+        return program
+    return program.model_copy(update={
+        "application_url": national.application_url,
+        "eligibility": program.eligibility.model_copy(
+            update={"income_limit_pct_fpl": national.income_limit_pct_fpl}),
+    })
 
 
 def _is_banded(program: Program) -> bool:
@@ -86,12 +136,18 @@ class EligibilityMatcher:
         self.programs = programs if programs is not None else load_programs()
 
     def match(self, profile: UserProfile) -> MatchResponse:
-        fpl = fpl_for_household(profile.household_size)
+        fpl = fpl_for_household(profile.household_size, profile.state)
         pct_fpl = profile.annual_income / fpl * 100 if fpl else 0.0
 
         matches: list[MatchedProgram] = []
         warnings: list[str] = []
-        for program in self.programs:
+        in_texas = profile.state.upper() == HOME_STATE
+        if not in_texas:
+            warnings.append(OTHER_STATE_WARNING)
+        for record in self.programs:
+            program = program_for_state(record, profile.state)
+            if program is None:
+                continue
             matched = self._check_program(program, profile, pct_fpl)
             if matched is None:
                 continue
@@ -148,6 +204,8 @@ class EligibilityMatcher:
         applies, note = self._extra_conditions(program.program_id, profile)
         if not applies:
             return None
+        if profile.state.upper() != HOME_STATE and program.program_id in NATIONAL_VERSIONS:
+            note = NATIONAL_VERSIONS[program.program_id].reason_note
 
         limit = e.income_limit_pct_fpl
         if limit is not None and pct_fpl > limit:
@@ -156,6 +214,8 @@ class EligibilityMatcher:
         confidence = "high"
         if _is_banded(program) or _is_dollar_tested(program):
             confidence = "medium"  # income fits the top band; exact band is member-specific
+        if profile.state.upper() != HOME_STATE and program.program_id in NATIONAL_VERSIONS:
+            confidence = "medium"  # the state sets its own rules within the federal ones
         if program.category in {"employment", "disability"}:
             confidence = "medium"  # depends on facts the quiz doesn't collect (work history, separation)
         if profile.citizenship == "prefer_not_to_say" and e.citizenship_required:
@@ -329,7 +389,7 @@ class EligibilityMatcher:
     # -- insurance agent -----------------------------------------------------
 
     def _run_insurance_agent(self, profile: UserProfile) -> tuple[list[str], list[MatchedProgram]]:
-        if self.insurance_agent is None:
+        if self.insurance_agent is None or profile.state.upper() != HOME_STATE:
             return [], []
         rag_context = ""
         if self.rag is not None:

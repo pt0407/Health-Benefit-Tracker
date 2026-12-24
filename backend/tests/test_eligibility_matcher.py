@@ -276,3 +276,46 @@ def test_very_low_income_parent_sees_tanf():
     got = ids_for(FAMILY, household_size=2, children_ages=[3], annual_income=0,
                   income_bracket=None, employment_status="unemployed")
     assert "tanf_tx" in got
+
+
+# -- households outside Texas ------------------------------------------------
+
+def test_no_texas_programs_outside_texas():
+    everyone = dict(is_pregnant=True, has_disability=True, age=66, children_ages=[2, 6],
+                    annual_income=8000, employment_status="recently_unemployed")
+    for state in ("CA", "ny", "AK"):
+        profile, matcher = make_matcher(state=state, **everyone)
+        result = matcher.match(profile)
+        ids = matched_ids(result)
+        assert ids and not [i for i in ids if i.endswith("_tx")]
+        assert "medicaid_federal" not in ids  # the record holds Texas's Medicaid rules
+        assert any("only in Texas" in w for w in result.warnings)
+        text = " ".join(f"{p.application_url} {p.reason} {p.next_step} {p.next_steps}"
+                        for p in result.matched_programs).lower()
+        assert "texas" not in text, state
+
+
+def test_texas_results_have_no_other_state_warning():
+    profile, matcher = make_matcher(state="tx")
+    result = matcher.match(profile)
+    assert "chip_tx" in matched_ids(result)
+    assert not any("only in Texas" in w for w in result.warnings)
+
+
+def test_snap_uses_federal_limit_outside_texas():
+    # 150% of the poverty level: inside Texas's 165% limit, over the federal 130%.
+    income = round(33000 * 1.5)
+    profile, matcher = make_matcher(annual_income=income)
+    assert "snap_federal" in matched_ids(matcher.match(profile))
+    profile, matcher = make_matcher(state="CA", annual_income=income)
+    assert "snap_federal" not in matched_ids(matcher.match(profile))
+    profile, matcher = make_matcher(state="CA", annual_income=33000)
+    snap = next(p for p in matcher.match(profile).matched_programs if p.program_id == "snap_federal")
+    assert snap.confidence == "medium"
+    assert snap.application_url == "https://www.fna.usda.gov/snap/state-directory"
+
+
+def test_alaska_and_hawaii_poverty_levels():
+    assert fpl_for_household(4, "AK") == 41250
+    assert fpl_for_household(8, "HI") == 64070
+    assert fpl_for_household(4, "CA") == 33000

@@ -122,6 +122,7 @@ export default function Matches() {
   const hasValues = result.matched_programs.some((p) => p.monthly_value_usd > 0);
   const catCounts = programs.reduce((acc, p) => ({ ...acc, [p.category]: (acc[p.category] || 0) + 1 }), {});
   const bucketCounts = programs.reduce((acc, p) => ({ ...acc, [p.bucket]: (acc[p.bucket] || 0) + 1 }), {});
+  const inTexas = !answers || answers.state === "TX"; // state programs only exist for Texas
   const message = flash || added;
 
   async function downloadPdf() {
@@ -237,17 +238,19 @@ export default function Matches() {
                   ))}
                 </div>
               </fieldset>
-              <fieldset>
-                <legend className="font-bold">Federal or Texas</legend>
-                <div className="mt-1 space-y-0.5">
-                  {[["all", "All programs"], ["federal", "Federal"], ["texas", "Texas"]].map(([v, l]) => (
-                    <label key={v} className="flex min-h-11 items-center gap-3">
-                      <input type="radio" name="level" className="h-5 w-5" checked={level === v} onChange={() => setParam("level", v)} />
-                      {l}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              {inTexas && (
+                <fieldset>
+                  <legend className="font-bold">Federal or Texas</legend>
+                  <div className="mt-1 space-y-0.5">
+                    {[["all", "All programs"], ["federal", "Federal"], ["texas", "Texas"]].map(([v, l]) => (
+                      <label key={v} className="flex min-h-11 items-center gap-3">
+                        <input type="radio" name="level" className="h-5 w-5" checked={level === v} onChange={() => setParam("level", v)} />
+                        {l}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
               <fieldset>
                 <legend className="font-bold">Processing time</legend>
                 <div className="mt-1 space-y-0.5">
