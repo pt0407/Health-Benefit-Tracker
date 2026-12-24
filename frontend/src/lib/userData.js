@@ -51,6 +51,15 @@ export function saveResults(scope, result) {
   return writeJSON(`results:${scope}`, result);
 }
 
+// ---- Combined document checklist: { [kind id]: true } ----
+
+export function getDocumentsReady(scope) {
+  return readJSON(`documents:${scope}`, {}) ?? {};
+}
+export function saveDocumentsReady(scope, ready) {
+  return writeJSON(`documents:${scope}`, ready);
+}
+
 // ---- Tracker ----
 
 const trackerKey = (email) => `tracker:${normalizeEmail(email)}`;
@@ -130,7 +139,7 @@ export function takePendingApply(now = Date.now()) {
 // Newer guest answers and results replace the account's copy; the guest copy is then cleared.
 export function mergeGuestInto(email) {
   const scope = scopeFor(email);
-  for (const kind of ["answers", "results"]) {
+  for (const kind of ["answers", "results", "documents"]) {
     const guest = readEntry(`${kind}:guest`);
     if (!guest) continue;
     const mine = readEntry(`${kind}:${scope}`);

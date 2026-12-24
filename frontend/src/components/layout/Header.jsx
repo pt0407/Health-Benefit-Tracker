@@ -6,6 +6,7 @@ import Icon from "../shared/Icon.jsx";
 
 const NAV = [
   { to: "/matches", label: "Your matches" },
+  { to: "/documents", label: "Documents" },
   { to: "/ask", label: "Ask Civis" },
   { to: "/tracker", label: "Tracker" },
 ];
