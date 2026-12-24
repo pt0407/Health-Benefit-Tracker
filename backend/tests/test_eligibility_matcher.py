@@ -263,3 +263,16 @@ def test_2026_10_17_second_batch_rules():
     assert "csfp_federal" in ids_for(SINGLE, age=65, annual_income=15000)
     assert "csfp_federal" not in ids_for(SINGLE, age=50, annual_income=15000)
     assert "csfp_federal" not in ids_for(SINGLE, age=65, annual_income=40000)
+
+
+def test_exact_income_keeps_family_of_four_on_snap_and_wic():
+    # The quiz used to turn "$50,000 to $75,000" into 62500, which is over both limits.
+    got = ids_for(FAMILY, annual_income=51000, income_bracket=None, children_ages=[3, 8])
+    assert {"snap_federal", "wic_federal"} <= got
+
+
+def test_very_low_income_parent_sees_tanf():
+    # The quiz used to turn "Under $15,000" into 10000, which is over the TANF limit.
+    got = ids_for(FAMILY, household_size=2, children_ages=[3], annual_income=0,
+                  income_bracket=None, employment_status="unemployed")
+    assert "tanf_tx" in got

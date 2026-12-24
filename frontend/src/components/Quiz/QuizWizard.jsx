@@ -1,5 +1,5 @@
 // Owner: Person 3 (restyled for Civis). See docs/BUILD_PLAN.md section 3, Component 2.
-// The question order, validation and the UserProfile payload are unchanged. Answers
+// Income is an exact amount because program limits fall inside any range. Answers
 // are saved in this browser as you go, so "Edit your answers" reopens them pre-filled.
 
 import { useEffect, useRef, useState } from "react";
@@ -7,8 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { matchBenefits } from "../../api/benefitsApi.js";
 import {
-  CITIZENSHIP, EMPLOYMENT, INCOME_BRACKETS, INITIAL, INSURANCE, US_STATES,
-  normalizeAnswers, toProfile,
+  CITIZENSHIP, EMPLOYMENT, INITIAL, INSURANCE, MAX_INCOME, US_STATES,
+  formatIncome, normalizeAnswers, toProfile,
 } from "../../lib/quizSchema.js";
 import { clearAnswers, getAnswers, saveAnswers, saveResults, scopeFor } from "../../lib/userData.js";
 import { usePageTitle } from "../../lib/usePageTitle.js";
@@ -25,7 +25,7 @@ const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const RULES = [
   (f) => !!f.state,
   (f) => isInt(f.household_size, 1, 20),
-  (f) => f.income_bracket != null,
+  (f) => isInt(f.annual_income, 0, MAX_INCOME),
   (f) => !!f.employment_status,
   (f) => isInt(f.age, 0, 120),
   (f) => f.has_children === false || (f.has_children === true && f.children_ages.length >= 1 && f.children_ages.every((a) => isInt(a, 0, 18))),
@@ -91,9 +91,12 @@ export default function QuizWizard() {
   // Saved answers are read once when the quiz opens.
   const [initial] = useState(() => getAnswers(scope));
   const [form, setForm] = useState(() => normalizeAnswers(initial?.answers));
-  const [step, setStep] = useState(() => (initial && !initial.complete ? firstInvalid(normalizeAnswers(initial.answers)) : 0));
+  // Finished answers reopen at the first question, unless one of them now needs an answer.
+  const [step, setStep] = useState(() =>
+    initial && !(initial.complete && RULES.every((r) => r(form))) ? firstInvalid(form) : 0,
+  );
   const [furthest, setFurthest] = useState(() =>
-    initial ? (initial.complete ? RULES.length - 1 : firstInvalid(normalizeAnswers(initial.answers))) : 0,
+    initial ? (initial.complete ? RULES.length - 1 : firstInvalid(form)) : 0,
   );
   const [restored, setRestored] = useState(!!initial);
   const [showError, setShowError] = useState(false);
@@ -150,18 +153,19 @@ export default function QuizWizard() {
       body: <NumberInput id="household" value={form.household_size} min={1} max={20} placeholder="For example, 4" describedBy={errId} invalid={showError} onChange={(v) => set("household_size", v)} />,
     },
     {
-      key: "income", label: "Income", summary: () => INCOME_BRACKETS.find((b) => b.value === form.income_bracket)?.label,
-      title: "What is your approximate annual household income?",
-      hint: "Before taxes, for everyone in the household combined.",
-      problem: "Choose an income range.",
+      key: "income", label: "Income", summary: () => formatIncome(form.annual_income),
+      title: "What is your household's yearly income?",
+      hint: "Before taxes, for everyone in the household combined. If you know the monthly amount, multiply it by 12. Enter 0 if there is no income.",
+      problem: "Enter your yearly income in whole dollars, from 0 to 10,000,000.",
       body: (
-        <ChoiceTiles
-          name="income" options={INCOME_BRACKETS} value={form.income_bracket} describedBy={errId}
-          onChange={(v) => {
-            const b = INCOME_BRACKETS.find((x) => x.value === v);
-            update((f) => ({ ...f, income_bracket: b.value, annual_income: b.income }));
-          }}
-        />
+        <div className="mt-6 flex items-center gap-2">
+          <span aria-hidden="true" className="text-lg font-semibold">$</span>
+          <NumberInput
+            id="income" className="max-w-48" value={form.annual_income} min={0} max={MAX_INCOME} placeholder="For example, 51000"
+            describedBy={errId ? `question-hint ${errId}` : "question-hint"} invalid={showError} onChange={(v) => set("annual_income", v)}
+          />
+          <span className="text-lg text-muted">a year</span>
+        </div>
       ),
     },
     {
