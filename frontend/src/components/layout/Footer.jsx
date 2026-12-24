@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import DotGrid from "../brand/DotGrid.jsx";
 import { CivisLogo } from "../brand/CivisLogo.jsx";
 
 const link = "text-white underline hover:text-white hover:decoration-2";
@@ -8,7 +7,6 @@ export default function Footer() {
   return (
     <footer className="mt-16 print:hidden">
       <div className="relative overflow-hidden bg-primary-dark text-white">
-        <DotGrid className="pointer-events-none absolute inset-0" />
         <div className="container-page relative grid gap-8 py-12 md:grid-cols-[1.4fr_1fr]">
           <div className="space-y-3">
             <CivisLogo markClassName="h-8 w-8" />

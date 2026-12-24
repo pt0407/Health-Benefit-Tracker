@@ -11,9 +11,9 @@ const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${usd(Math.abs(v))}`;
 const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 
 // Chart color: the site's info blue (passes the dataviz lightness and contrast checks).
-const LINE = "#2378c3";
-const GRID = "#dfe1e2";
-const INK_MUTED = "#565c65";
+const LINE = "#5e99d5";
+const GRID = "#cfdcee";
+const INK_MUTED = "#48658a";
 
 const yearly = (s) => s.annual_income + s.total_estimated_monthly_value * 12;
 
@@ -101,7 +101,7 @@ function Chart({ scenarios, currentIndex, selected, onSelect }) {
         <path d={steps} fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" />
         {/* Crosshair at the hovered or selected income. */}
         <line x1={x(s.annual_income)} x2={x(s.annual_income)} y1={pad.top} y2={pad.top + h} stroke={INK_MUTED} strokeWidth="1" />
-        <circle cx={x(scenarios[currentIndex].annual_income)} cy={y(benefitsYear(scenarios[currentIndex]))} r="6" fill="#e5a000" stroke="#fff" strokeWidth="2" />
+        <circle cx={x(scenarios[currentIndex].annual_income)} cy={y(benefitsYear(scenarios[currentIndex]))} r="6" fill="#0f335e" stroke="#fff" strokeWidth="2" />
         <circle cx={x(s.annual_income)} cy={y(benefitsYear(s))} r="5" fill={LINE} stroke="#fff" strokeWidth="2" />
       </svg>
       <div
@@ -115,7 +115,7 @@ function Chart({ scenarios, currentIndex, selected, onSelect }) {
         </p>
       </div>
       <p className="mt-2 flex items-center gap-2 text-sm">
-        <span className="h-3 w-3 rounded-full bg-accent" aria-hidden="true" />Your income now
+        <span className="h-3 w-3 rounded-full bg-primary" aria-hidden="true" />Your income now
       </p>
     </div>
   );

@@ -73,6 +73,12 @@ const PATHS = {
       <path d="M12 11v5M12 8h.01" />
     </>
   ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
   filter: <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />,

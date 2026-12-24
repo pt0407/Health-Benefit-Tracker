@@ -5,12 +5,12 @@ import { CivisLogo } from "../brand/CivisLogo.jsx";
 import Icon from "../shared/Icon.jsx";
 
 const NAV = [
-  { to: "/quiz", label: "Check benefits" },
   { to: "/matches", label: "Your matches" },
   { to: "/ask", label: "Ask Civis" },
   { to: "/tracker", label: "Tracker" },
 ];
 
+// On the landing page the header sits on the sky in white; elsewhere it is navy on near-white.
 // Closes a disclosure on Escape (returning focus to its button) and on a click outside.
 function useDisclosure() {
   const [open, setOpen] = useState(false);
@@ -50,14 +50,14 @@ function AccountMenu() {
         aria-controls="account-menu"
         onClick={() => d.setOpen((o) => !o)}
         aria-label={`Account menu for ${user.email}`}
-        className="flex min-h-11 items-center gap-1.5 border-2 border-white px-3 font-semibold text-white sm:max-w-xs"
+        className="flex min-h-11 items-center gap-1.5 rounded-full border border-current px-4 font-semibold sm:max-w-xs"
       >
         <span className="truncate max-sm:hidden">{user.email}</span>
         <span className="sm:hidden">Account</span>
         <Icon name="chevronDown" className="h-4 w-4" />
       </button>
       {d.open && (
-        <ul id="account-menu" className="absolute right-0 z-40 mt-1 w-56 border-2 border-ink bg-white py-1 text-ink">
+        <ul id="account-menu" className="absolute right-0 z-40 mt-1 w-56 overflow-hidden rounded-lg border border-divider bg-white py-1 text-ink">
           <li>
             <Link to="/tracker" onClick={() => d.setOpen(false)} className="block px-4 py-3 text-ink hover:bg-primary-lighter">Your tracker</Link>
           </li>
@@ -83,56 +83,58 @@ function AccountMenu() {
   );
 }
 
-export default function Header() {
+export default function Header({ overSky = false }) {
   const { user } = useAuth();
   const menu = useDisclosure();
   const { pathname } = useLocation();
   useEffect(() => menu.setOpen(false), [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const link = "block border-b-4 border-transparent py-3 font-semibold text-white no-underline hover:text-white hover:border-white/60 aria-[current=page]:border-accent md:mr-6";
+  const tone = overSky ? "text-canvas hover:text-canvas" : "text-ink hover:text-ink";
+  const link = "block py-3 font-medium text-inherit no-underline hover:text-inherit hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
+  const open = menu.open ? "block" : "hidden";
 
   return (
-    <header className="bg-primary-dark text-white print:hidden">
-      <div className="container-page flex items-center justify-between gap-3 py-3">
-        <Link to="/" aria-label="Civis home" className="text-white no-underline hover:text-white">
+    <header className={`${overSky ? "absolute inset-x-0 top-0" : "relative border-b border-divider bg-canvas"} ${tone} print:hidden`}>
+      <div ref={menu.root} className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-4 sm:px-8">
+        <Link to="/" aria-label="Civis home" className={`no-underline ${tone}`}>
           <CivisLogo />
         </Link>
-        <div ref={menu.root} className="flex items-center gap-2 sm:gap-3">
+        <nav
+          aria-label="Main"
+          id="main-nav"
+          className={`${open} max-md:absolute max-md:inset-x-4 max-md:top-full max-md:rounded-lg max-md:bg-canvas max-md:px-5 max-md:py-2 max-md:text-ink max-md:shadow-lg md:ml-12 md:block`}
+        >
+          <ul className="md:flex md:gap-8">
+            {NAV.map((n) => (
+              <li key={n.to}>
+                <NavLink to={n.to} className={link}>{n.label}</NavLink>
+              </li>
+            ))}
+            {!user && (
+              <li className="sm:hidden"><NavLink to="/signin" className={link}>Sign in</NavLink></li>
+            )}
+          </ul>
+        </nav>
+        <div className="ml-auto flex items-center gap-2 sm:gap-4">
           {user ? (
             <AccountMenu />
           ) : (
-            <>
-              <Link to="/signin" className="px-2 py-2 font-semibold text-white hover:text-white">Sign in</Link>
-              <Link
-                to="/signup"
-                className="border-2 border-white px-3 py-2 font-semibold text-white no-underline hover:bg-white hover:text-primary-dark"
-              >
-                Sign up
-              </Link>
-            </>
+            <Link to="/signin" className={`px-2 py-2 font-medium no-underline hover:underline max-sm:hidden ${tone}`}>Sign in</Link>
           )}
+          <Link to="/quiz" className="btn btn-primary max-sm:px-4">Check benefits</Link>
           <button
             ref={menu.button}
             type="button"
             aria-expanded={menu.open}
             aria-controls="main-nav"
             onClick={() => menu.setOpen((o) => !o)}
-            className="flex min-h-11 items-center gap-1.5 px-2 font-semibold text-white md:hidden"
+            className="flex min-h-11 items-center gap-1.5 px-1 font-medium md:hidden"
           >
             <Icon name="menu" className="h-5 w-5" />
-            Menu
+            <span className="max-sm:sr-only">Menu</span>
           </button>
         </div>
       </div>
-      <nav aria-label="Main" id="main-nav" className={`${menu.open ? "block" : "hidden"} border-t border-white/25 md:block`}>
-        <ul className="container-page md:flex">
-          {NAV.map((n) => (
-            <li key={n.to}>
-              <NavLink to={n.to} className={link}>{n.label}</NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
   );
 }
