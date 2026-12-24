@@ -5,6 +5,7 @@ import { checkSignIn, checkSignUp } from "../lib/credentials.js";
 import { readJSON, removeKey, writeJSON } from "../lib/storage.js";
 import { addTrackerEntry, mergeGuestInto, takePendingApply } from "../lib/userData.js";
 import { clearFiles } from "../lib/documentFiles.js";
+import { saveApplication } from "../lib/h1010/answers.js";
 
 const AuthContext = createContext(null);
 
@@ -43,6 +44,7 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(() => {
     removeKey("session");
     clearFiles();
+    saveApplication(null, null);
     setUser(null);
   }, []);
 
