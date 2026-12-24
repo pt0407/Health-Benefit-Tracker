@@ -188,10 +188,13 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://headstart.gov/programs/article/head-start-programs",
-    "documents_needed": [],
+    "documents_needed": [
+      "Proof of income, such as tax forms or pay stubs",
+      "Proof of SNAP, TANF or SSI, if your family gets it"
+    ],
     "processing_time_days": null,
     "source": "U.S. Administration for Children and Families",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "early_head_start_federal",
@@ -210,10 +213,13 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://headstart.gov/programs/article/early-head-start-programs",
-    "documents_needed": [],
+    "documents_needed": [
+      "Proof of income, such as tax forms or pay stubs",
+      "Proof of SNAP, TANF or SSI, if your family gets it"
+    ],
     "processing_time_days": null,
     "source": "U.S. Administration for Children and Families",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "school_breakfast_federal",
@@ -298,10 +304,16 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://www.ssa.gov/retirement",
-    "documents_needed": [],
+    "documents_needed": [
+      "Social Security card or a record of your number",
+      "Birth certificate or other proof of age",
+      "Proof of U.S. citizenship or lawful status, if you were not born in the U.S.",
+      "W-2 forms or self-employment tax return for last year",
+      "U.S. military service papers, if you served before 1968"
+    ],
     "processing_time_days": null,
     "source": "Social Security Administration",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "ssi_federal",
@@ -320,10 +332,19 @@
     },
     "estimated_monthly_value_usd": 994,
     "application_url": "https://www.ssa.gov/ssi",
-    "documents_needed": [],
+    "documents_needed": [
+      "Social Security card or number",
+      "Proof of age, such as a birth record",
+      "Proof of citizenship or noncitizen status",
+      "Proof of income, such as pay stubs or last year's tax return if self-employed",
+      "Bank statements for all checking and savings accounts",
+      "Proof of living arrangements, such as a lease or rent receipt",
+      "Names, addresses and phone numbers of doctors and hospitals, if applying for disability",
+      "Work history, if applying for disability"
+    ],
     "processing_time_days": null,
     "source": "Social Security Administration",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "eitc_federal",
@@ -386,10 +407,20 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers",
-    "documents_needed": [],
+    "documents_needed": [
+      "Photo identification for you and your spouse, if filing jointly",
+      "Social Security cards or ITIN notices for you, your spouse and dependents",
+      "Birth dates for you, your spouse and dependents",
+      "Wage and earning statements (W-2, W-2G, 1099-R, 1099-MISC) from all employers",
+      "Interest and dividend statements from banks (Form 1099)",
+      "A copy of last year's federal and state tax returns, if available",
+      "Bank routing and account numbers for direct deposit, such as a blank check",
+      "Total paid to a daycare provider and the provider's tax identifying number, if any",
+      "Form 1095-A, Health Insurance Marketplace Statement, if any"
+    ],
     "processing_time_days": null,
     "source": "Internal Revenue Service",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "health_centers_federal",
@@ -430,10 +461,15 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://www.jobcorps.gov",
-    "documents_needed": [],
+    "documents_needed": [
+      "Proof of citizenship or residency status, such as a birth certificate, U.S. passport or green card",
+      "Government-issued identification with your legal name and date of birth",
+      "Social Security number, if you have one",
+      "Consent from a parent or guardian, if you are under 18"
+    ],
     "processing_time_days": null,
     "source": "U.S. Department of Labor",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "title_x_family_planning_federal",

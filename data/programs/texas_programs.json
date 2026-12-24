@@ -300,10 +300,13 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://www.hhs.texas.gov/services/health/primary-health-care-program",
-    "documents_needed": [],
+    "documents_needed": [
+      "Proof of income from the last 60 days, such as two pay stubs, an employer letter or an award letter",
+      "Proof of Texas residence (driver's license, voter registration, or rent or utility receipt)"
+    ],
     "processing_time_days": null,
     "source": "Texas Health and Human Services",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "vocational_rehabilitation_tx",
@@ -445,10 +448,20 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://www.yourtexasbenefits.com/Learn/Home",
-    "documents_needed": [],
+    "documents_needed": [
+      "Social Security card or statement",
+      "Proof of citizenship (U.S. passport, Certificate of Naturalization, U.S. birth certificate, hospital record of birth, or Medicare card)",
+      "Immigration status papers, front and back, if applicable",
+      "Proof of job income (last six pay stubs or paychecks, employer statement, or self-employment records), if you work",
+      "Award letters for Social Security, pension, veterans, SSI, workers' compensation or unemployment benefits",
+      "Bank statements for this month and the past three months",
+      "Current statements for stocks, bonds, trusts or annuities, if any",
+      "Insurance policies showing current value, if any",
+      "Legal representative papers (power of attorney, guardianship order, or court order), if applicable"
+    ],
     "processing_time_days": 90,
     "source": "Texas Health and Human Services",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "family_planning_program_tx",
@@ -467,10 +480,12 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://www.hhs.texas.gov/services/health/women-children",
-    "documents_needed": [],
+    "documents_needed": [
+      "Proof of income, such as recent pay stubs, an employer letter or an award letter"
+    ],
     "processing_time_days": null,
     "source": "Texas Health and Human Services",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "nurse_family_partnership_tx",
@@ -533,10 +548,16 @@
     },
     "estimated_monthly_value_usd": null,
     "application_url": "https://tea.texas.gov/educators/early-childhood-education/early-childhood-education-faqs",
-    "documents_needed": [],
+    "documents_needed": [
+      "Child's birth certificate",
+      "Proof of residency",
+      "Parent identification",
+      "Child's immunization records",
+      "Other papers showing the child is eligible, as the district asks"
+    ],
     "processing_time_days": null,
     "source": "Texas Education Agency",
-    "last_updated": "2026-10-17"
+    "last_updated": "2026-12-24"
   },
   {
     "program_id": "independent_living_services_tx",
