@@ -25,7 +25,10 @@ function errorMessage(err) {
   const status = err?.response?.status;
   if (status === 429) return "You've asked a lot of questions in a short time. Please wait a few minutes and try again.";
   if (status === 503) return "Civis is still setting up its program records. Please try again in a few minutes.";
-  return "Civis couldn't answer right now. Check your connection and try again.";
+  // The server answered, so the connection is fine: Ask Civis itself is down.
+  if (status) return "Ask Civis isn't working right now. The problem is on our side, not your connection. Please try again later.";
+  // The free server sleeps when idle, so a first request can fail while it wakes up.
+  return "Civis couldn't reach its server. Check your connection, wait a minute, and try again.";
 }
 
 function Answer({ turn }) {
