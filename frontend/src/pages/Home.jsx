@@ -90,11 +90,13 @@ export default function Home() {
               <span className="mb-3 block text-4xl font-medium tracking-title">{PROGRAM_COUNT}</span>
               {t.programs}
             </p>
-            <p className="leading-snug">
-              {t.award[0]}
-              <span className="mt-2 block text-xl leading-tight font-medium tracking-tight">{t.award[1]}</span>
-              <span className="mt-1 block text-sm">{t.award[2]}</span>
-            </p>
+            <div className="text-[0.9375rem] leading-snug">
+              <p>{t.include[0]}</p>
+              <ul className="my-2 text-[1.75rem] leading-[1.05] font-medium tracking-title">
+                {t.include[1].map((name) => <li key={name}>{name}</li>)}
+              </ul>
+              <p>{t.include[2]}</p>
+            </div>
           </div>
         </div>
       </section>
