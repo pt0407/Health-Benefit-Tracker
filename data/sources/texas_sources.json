@@ -999,6 +999,13 @@
         "evidence": "",
         "note": "The page says only that in certain cases services are available the same day you apply, which is not an upper bound.",
         "null_reason": "no_official_basis"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://fhb.hhs.texas.gov/handbooks/primary-health-care-program-policy-manual/4300-procedures-terminology-when-determining-phc-eligibility"
+        ],
+        "evidence": "",
+        "note": "PHC policy manual 4300: at least two pay periods dated within 60 days before the application is processed; residency proof list, with rent or utility receipts for the month before the application. Read 2026-12-24."
       }
     }
   },
@@ -1448,6 +1455,13 @@
         ],
         "evidence": "Make a decision within 90 days on applications from applicants who must have disability established",
         "note": "Upper bound. 45 days applies to applicants 65 or older. Chapter Q, Medicare Savings Program, is part of the Medicaid for the Elderly and People with Disabilities Handbook whose B-6400 deadlines are used here; no program specific deadline was found."
+      },
+      "documents_needed": {
+        "urls": [
+          "https://www.yourtexasbenefits.com/GeneratePDF/StaticPdfs/en_US/1200_FINAL_03-11-11.pdf"
+        ],
+        "evidence": "",
+        "note": "Items we need page of HHSC Form H1200, which covers Medicare Savings Programs. Send copies and only the items that apply. Read 2026-12-24."
       }
     }
   },
@@ -1507,6 +1521,13 @@
         "evidence": "",
         "note": "Eligibility can be determined at the clinic, and the manual section gives no deadline.",
         "null_reason": "no_official_basis"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://fhb.hhs.texas.gov/handbooks/family-planning-program-policy-manual/4100-client-eligibility-screening-process"
+        ],
+        "evidence": "",
+        "note": "FPP policy manual 4140 income documents. Residency is verified by the clinic, with no documents named. Read 2026-12-24."
       }
     }
   },
@@ -1692,6 +1713,13 @@
         "evidence": "",
         "note": "The pages read give no application processing time.",
         "null_reason": "no_official_basis"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://tea.texas.gov/educators/early-childhood-education/pk-registration-flyer-tea-branded.pdf"
+        ],
+        "evidence": "",
+        "note": "TEA pre-K registration flyer. Requirements vary by district and charter school. Read 2026-12-24."
       }
     }
   },

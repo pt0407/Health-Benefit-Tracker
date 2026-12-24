@@ -503,6 +503,13 @@
         "evidence": "",
         "note": "The pages read give no application processing time.",
         "null_reason": "no_official_basis"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://headstart.gov/policy/45-cfr-chap-xiii/1302-12-determining-verifying-documenting-eligibility"
+        ],
+        "evidence": "",
+        "note": "45 CFR 1302.12: programs verify income with tax forms, pay stubs or other proof, or public assistance with agency documentation. The local program tells the family which other documents it needs (https://headstart.gov/how-apply). Read 2026-12-24."
       }
     }
   },
@@ -562,6 +569,13 @@
         "evidence": "",
         "note": "The pages read give no application processing time.",
         "null_reason": "no_official_basis"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://headstart.gov/policy/45-cfr-chap-xiii/1302-12-determining-verifying-documenting-eligibility"
+        ],
+        "evidence": "",
+        "note": "45 CFR 1302.12: programs verify income with tax forms, pay stubs or other proof, or public assistance with agency documentation. The local program tells the family which other documents it needs (https://headstart.gov/how-apply). Read 2026-12-24."
       }
     }
   },
@@ -799,6 +813,13 @@
         "evidence": "",
         "note": "The pages read give no application processing time.",
         "null_reason": "no_official_basis"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://www.ssa.gov/benefits/retirement/planner/applying5.html"
+        ],
+        "evidence": "",
+        "note": "SSA retirement planner list of documents a person may need. Read 2026-12-24."
       }
     }
   },
@@ -891,6 +912,13 @@
         "evidence": "",
         "note": "The pages read give no application processing time.",
         "null_reason": "no_official_basis"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://www.ssa.gov/ssi/text-documents-ussi.htm"
+        ],
+        "evidence": "",
+        "note": "SSA list, Understanding SSI: Documents You May Need When You Apply. SSA asks only for what applies to the person. Read 2026-12-24."
       }
     }
   },
@@ -1124,6 +1152,13 @@
         "evidence": "",
         "note": "Tax returns are prepared at a site visit; the page gives no processing time.",
         "null_reason": "not_applicable"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://www.irs.gov/individuals/checklist-for-free-tax-return-preparation"
+        ],
+        "evidence": "",
+        "note": "IRS checklist for free tax return preparation. Read 2026-12-24."
       }
     }
   },
@@ -1241,6 +1276,13 @@
         "evidence": "",
         "note": "The pages read give no application processing time.",
         "null_reason": "no_official_basis"
+      },
+      "documents_needed": {
+        "urls": [
+          "https://www.jobcorps.gov/faqs"
+        ],
+        "evidence": "",
+        "note": "Job Corps FAQ. An admissions representative may also ask for income documentation. Read 2026-12-24."
       }
     }
   },
