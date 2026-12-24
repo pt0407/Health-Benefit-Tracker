@@ -14,7 +14,7 @@ import { buildChecklist, readyPrograms } from "../lib/documents.js";
 import { enrich } from "../lib/programMeta.js";
 import { useProgramCatalog } from "../lib/useProgramCatalog.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-import { getDocumentsReady, getResults, saveDocumentsReady, scopeFor } from "../lib/userData.js";
+import { getAnswers, getDocumentsReady, getResults, saveDocumentsReady, scopeFor } from "../lib/userData.js";
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -26,6 +26,7 @@ export default function Documents() {
   const result = useMemo(() => getResults(scope)?.result, [scope]);
   const [have, setHave] = useState(() => getDocumentsReady(scope));
   const { name } = useDocumentFiles();
+  const inTexas = getAnswers(scope)?.answers?.state === "TX";
 
   const checklist = useMemo(
     () => buildChecklist((result?.matched_programs ?? []).map((m) => enrich(m, catalog.byId))),
@@ -126,6 +127,14 @@ export default function Documents() {
           <ul className="mt-3 list-disc columns-1 pl-5 sm:columns-2">
             {withoutList.map((p) => <li key={p.program_id ?? p.program}>{p.program}</li>)}
           </ul>
+        </section>
+      )}
+
+      {inTexas && (
+        <section aria-labelledby="apply-title" className="mt-12 rounded-2xl bg-primary-light p-6 print:hidden">
+          <h2 id="apply-title">Fill in the Texas application</h2>
+          <p className="mt-2 max-w-[65ch]">One state form covers SNAP, Medicaid and CHIP. Civis can fill in most of the basics and add the files you checked.</p>
+          <LinkButton to="/apply" className="mt-4">Start the application</LinkButton>
         </section>
       )}
 
