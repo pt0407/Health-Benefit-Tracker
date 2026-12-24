@@ -10,11 +10,15 @@
     "test": "node --test \"src/**/*.test.js\""
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "axios": "^1.20.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6",
-    "recharts": "^3.10.1"
+    "recharts": "^3.10.1",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
