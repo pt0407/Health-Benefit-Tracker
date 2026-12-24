@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import Hills from "../components/brand/Hills.jsx";
+import { Link, useSearchParams } from "react-router-dom";
 import Icon from "../components/shared/Icon.jsx";
 import { Button, LinkButton } from "../components/ui/index.jsx";
 import { COPY, PROGRAM_COUNT, searchCoverage } from "../lib/homeCopy.js";
@@ -27,15 +26,16 @@ export default function Home() {
 
   return (
     <div lang={lang}>
-      <section className="hero-sky relative overflow-hidden text-primary">
-        <Hills className="pointer-events-none absolute inset-x-0 bottom-0 h-64 w-full lg:h-96" />
-        <div className="relative mx-auto grid max-w-[90rem] lg:grid-cols-[1fr_30%]">
-          <div className="flex flex-col items-center px-4 pt-32 sm:px-8 lg:pt-44">
-            <h1 className="hero-title max-w-[8.5ch] text-center text-canvas">{t.title}</h1>
+      <section className="hero-sky relative overflow-hidden text-canvas">
+        <img src="/hero-hills.webp" alt="" width="2048" height="587" fetchPriority="high" className="hero-photo pointer-events-none absolute inset-x-0 w-full" />
+        <div className="hero-ground absolute inset-x-0 bottom-0" />
+        <div className="relative grid h-full lg:grid-cols-[70.2%_1fr]">
+          <div className="flex flex-col items-center px-4 pt-32 sm:px-8 lg:pt-[max(6.5rem,17svh)]">
+            <h1 className="hero-title text-center">{t.title}</h1>
 
             <form
               role="search"
-              className="mt-14 flex w-full max-w-md items-center rounded-full bg-canvas p-1.5 pl-6 focus-within:ring-3 focus-within:ring-primary"
+              className="mt-10 flex w-full max-w-md items-center rounded-full bg-canvas p-1.5 pl-6 text-primary focus-within:ring-3 focus-within:ring-primary lg:mt-[5.5svh] lg:max-w-[23rem]"
               onSubmit={(e) => {
                 e.preventDefault();
                 search(draft);
@@ -48,52 +48,53 @@ export default function Home() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder={t.placeholder}
-                className="min-w-0 flex-1 bg-transparent placeholder:text-muted focus-visible:shadow-none focus-visible:outline-none"
+                className="min-w-0 flex-1 bg-transparent placeholder:text-muted focus-visible:shadow-none focus-visible:outline-none lg:text-[0.9375rem]"
               />
               <button type="submit" aria-label={t.search} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-canvas hover:bg-primary-hover">
                 <Icon name="search" className="h-5 w-5" />
               </button>
             </form>
 
-            <ul className="mt-6 flex flex-wrap justify-center gap-3">
+            <ul className="mt-5 flex flex-wrap justify-center gap-2.5 lg:mt-[2.6svh]">
               {t.chips.map((c) => (
                 <li key={c}>
-                  <button type="button" onClick={() => search(c)} className="min-h-11 rounded-full bg-primary-light px-5 hover:bg-canvas">{c}</button>
+                  <button type="button" onClick={() => search(c)} className="hero-chip">{c}</button>
                 </li>
               ))}
             </ul>
 
-            <LinkButton to="/quiz" className="mt-8 min-w-44">{t.quiz}</LinkButton>
-
-            <figure className="mt-16 grid w-full max-w-2xl gap-6 rounded-t-lg bg-primary-light p-6 sm:grid-cols-[1fr_1.15fr] sm:p-10">
+            <figure className="mt-52 grid w-full max-w-xl items-center gap-x-8 gap-y-6 rounded-t-lg bg-primary-light p-6 text-primary sm:p-8 lg:mt-auto lg:max-w-[46rem] lg:grid-cols-[1fr_1.1fr_auto] lg:px-9 lg:py-6">
               <figcaption>
-                <p className="max-w-[12ch] text-[2rem] leading-none font-medium tracking-title">{t.cardTitle}</p>
-                <p className="mt-4 text-sm">{t.cardNote}</p>
+                <p className="text-[1.75rem] leading-none font-medium tracking-title text-balance">{t.cardTitle}</p>
+                <p className="mt-3 text-[0.8125rem] leading-snug">{t.cardNote}</p>
               </figcaption>
-              <ul className="divide-y divide-border/50">
-                {t.example.map(([name, detail, value]) => (
-                  <li key={name} className="flex items-center justify-between gap-4 py-3">
-                    <div>
-                      <p className="font-medium">{name}</p>
-                      <p className="text-sm">{detail}</p>
-                    </div>
-                    <p className="shrink-0 tabular-nums">{value}</p>
+              <ul className="divide-y divide-border/40 text-[0.9375rem]">
+                {t.example.map(([name, value]) => (
+                  <li key={name} className="flex items-center justify-between gap-4 py-2">
+                    <span className="font-medium">{name}</span>
+                    <span className="shrink-0 tabular-nums">{value}</span>
                   </li>
                 ))}
               </ul>
-              <p className="flex flex-wrap items-center gap-3 border-t border-border/50 pt-5 text-lg sm:col-span-2">
-                {t.prove}
-                <span className="rounded-full border border-primary px-3 py-0.5 text-sm">{t.soon}</span>
-              </p>
+              <Link to="/quiz" className="group flex items-center gap-3 text-[0.9375rem] no-underline lg:w-24 lg:flex-col lg:text-center">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-canvas group-hover:bg-primary group-hover:text-canvas">
+                  <Icon name="arrowRight" className="h-5 w-5" />
+                </span>
+                {t.quiz}
+              </Link>
             </figure>
           </div>
 
-          <div className="flex flex-col justify-between gap-10 bg-primary px-8 py-10 text-center text-canvas lg:border-l lg:border-canvas/60 lg:bg-transparent lg:px-10 lg:pt-48 lg:pb-12">
-            <p className="text-2xl leading-tight">
-              <span className="mb-3 block text-6xl font-medium tracking-title">{PROGRAM_COUNT}</span>
+          <div className="flex flex-col items-center justify-between gap-8 px-8 py-10 text-center lg:border-l lg:border-canvas/50 lg:pt-[max(7rem,19svh)] lg:pb-[7svh]">
+            <p className="max-w-[20ch] text-[0.9375rem] leading-snug">
+              <span className="mb-3 block text-4xl font-medium tracking-title">{PROGRAM_COUNT}</span>
               {t.programs}
             </p>
-            <p className="mx-auto max-w-[24ch]">{t.award}</p>
+            <p className="leading-snug">
+              {t.award[0]}
+              <span className="mt-2 block text-xl leading-tight font-medium tracking-tight">{t.award[1]}</span>
+              <span className="mt-1 block text-sm">{t.award[2]}</span>
+            </p>
           </div>
         </div>
       </section>
@@ -133,6 +134,10 @@ export default function Home() {
             </li>
           ))}
         </ol>
+        <p className="mt-12 flex flex-wrap items-center gap-3 rounded-lg bg-primary-light px-6 py-5 text-lg">
+          {t.prove}
+          <span className="rounded-full border border-primary px-3 py-0.5 text-sm">{t.soon}</span>
+        </p>
       </section>
 
       <section className="container-page" aria-labelledby="before-title">

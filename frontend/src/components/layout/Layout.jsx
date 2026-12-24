@@ -16,7 +16,7 @@ export default function Layout({ children }) {
         Skip to main content
       </a>
       <div className="border-b border-divider bg-surface-alt text-sm print:hidden">
-        <div className="container-page flex justify-between gap-4 py-1.5 text-ink">
+        <div className={`${home ? "px-4 sm:px-8" : "container-page"} flex justify-between gap-4 py-1.5 text-ink`}>
           <p lang={es ? "es" : "en"}>
             {es
               ? "Civis es un proyecto estudiantil independiente. No es un sitio web del gobierno."

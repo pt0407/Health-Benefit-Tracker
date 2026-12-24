@@ -144,19 +144,62 @@
   @media (min-width: 40rem) { .container-page { padding-inline: 1.5rem; } }
 }
 
-/* Landing hero: the sky from the reference design. The headline sits above the 52% stop. */
+/* Landing hero. On desktop it fills exactly one screen, so every size inside follows
+   both the width and the height of the window. */
 .hero-sky {
+  --photo-h: 22rem;
+  --photo-bottom: 31rem;
+  --sky-h: calc(100% - var(--photo-h) - var(--photo-bottom));
   background: linear-gradient(
     to bottom,
-    var(--color-sky-1) 0%, var(--color-sky-2) 34%, var(--color-sky-3) 54%,
-    var(--color-sky-4) 62%, var(--color-sky-5) 76%, var(--color-sky-6) 90%
+    var(--color-sky-1) 0%,
+    var(--color-sky-2) calc(var(--sky-h) * 0.6),
+    var(--color-sky-4) var(--sky-h),
+    var(--color-sky-5) calc(var(--sky-h) + var(--photo-h) * 0.11),
+    var(--color-sky-6) calc(var(--sky-h) + var(--photo-h) * 0.24)
   );
 }
+/* Landscape photo. Its own sky is masked out so the gradient above shows through. */
+.hero-photo {
+  bottom: var(--photo-bottom);
+  height: var(--photo-h);
+  object-fit: cover;
+  object-position: 72% 100%;
+  mask-image: linear-gradient(to bottom, transparent 4%, #000 26%);
+}
+/* On phones the photo ends behind the card; this carries its shadow to the bottom. */
+.hero-ground {
+  height: var(--photo-bottom);
+  background: linear-gradient(to bottom, #0a1b2c, var(--color-primary) 60%);
+}
 .hero-title {
-  font-size: clamp(3.25rem, 1.2rem + 7.6vw, 7.3125rem);
+  color: var(--color-canvas);
+  font-size: clamp(3.25rem, 14vw, 5.5rem);
   font-weight: 400;
-  line-height: 0.96;
+  line-height: 0.97;
   letter-spacing: var(--tracking-display);
+}
+.hero-title:lang(es) { font-size: clamp(2.75rem, 11.5vw, 4.5rem); }
+.hero-chip {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: rgb(15 51 94 / 0.55);
+  padding-inline: 1.125rem;
+  color: var(--color-canvas);
+}
+.hero-chip:hover { background: var(--color-primary); }
+@media (min-width: 64rem) {
+  .hero-sky { --photo-h: max(48%, 29vw); --photo-bottom: min(0%, 51% - 29vw); height: calc(100svh - 2.125rem); min-height: 36rem; max-height: 72rem; }
+  .hero-ground { height: 40%; background: linear-gradient(to bottom, transparent, rgb(8 24 40 / 0.75)); }
+  .hero-title { font-size: clamp(3.75rem, min(7.4vw, 13.5svh), 9rem); }
+  .hero-title:lang(es) { font-size: clamp(3rem, min(5.6vw, 9.5svh), 7rem); }
+  .hero-chip { min-height: 2.25rem; font-size: 0.9375rem; }
+}
+
+/* Tall windows have room for the headline on three lines, as large as the layout allows. */
+@media (min-width: 64rem) and (min-height: 56rem) {
+  .hero-title { max-width: 8.5ch; line-height: 0.99; font-size: clamp(3.75rem, min(8.5vw, 11svh), 10rem); }
+  .hero-title:lang(es) { max-width: none; }
 }
 
 /* The one authored motion: a short fade when a quiz question changes. */

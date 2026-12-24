@@ -90,21 +90,21 @@ export default function Header({ overSky = false }) {
   useEffect(() => menu.setOpen(false), [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tone = overSky ? "text-canvas hover:text-canvas" : "text-ink hover:text-ink";
-  const link = "block py-3 font-medium text-inherit no-underline hover:text-inherit hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
+  const link = "block py-3 md:text-[0.9375rem] text-inherit no-underline hover:text-inherit hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
   const open = menu.open ? "block" : "hidden";
 
   return (
     <header className={`${overSky ? "absolute inset-x-0 top-0" : "relative border-b border-divider bg-canvas"} ${tone} print:hidden`}>
-      <div ref={menu.root} className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-4 sm:px-8">
+      <div ref={menu.root} className={`flex items-center gap-3 py-4 ${overSky ? "px-4 sm:px-8" : "container-page"}`}>
         <Link to="/" aria-label="Civis home" className={`no-underline ${tone}`}>
           <CivisLogo />
         </Link>
         <nav
           aria-label="Main"
           id="main-nav"
-          className={`${open} max-md:absolute max-md:inset-x-4 max-md:top-full max-md:rounded-lg max-md:bg-canvas max-md:px-5 max-md:py-2 max-md:text-ink max-md:shadow-lg md:ml-12 md:block`}
+          className={`${open} max-md:absolute max-md:inset-x-4 max-md:top-full max-md:rounded-lg max-md:bg-canvas max-md:px-5 max-md:py-2 max-md:text-ink max-md:shadow-lg md:ml-10 lg:ml-20 md:block`}
         >
-          <ul className="md:flex md:gap-8">
+          <ul className="md:flex md:gap-7">
             {NAV.map((n) => (
               <li key={n.to}>
                 <NavLink to={n.to} className={link}>{n.label}</NavLink>
@@ -119,9 +119,9 @@ export default function Header({ overSky = false }) {
           {user ? (
             <AccountMenu />
           ) : (
-            <Link to="/signin" className={`px-2 py-2 font-medium no-underline hover:underline max-sm:hidden ${tone}`}>Sign in</Link>
+            <Link to="/signin" className={`px-2 py-2 no-underline md:text-[0.9375rem] hover:underline max-sm:hidden ${tone}`}>Sign in</Link>
           )}
-          <Link to="/quiz" className="btn btn-primary max-sm:px-4">Check benefits</Link>
+          <Link to="/quiz" className="btn btn-primary max-sm:px-4 md:text-[0.9375rem]">Check benefits</Link>
           <button
             ref={menu.button}
             type="button"
