@@ -47,14 +47,14 @@ export function Alert({ variant = "info", title, children, onDismiss, className 
 
 export function Tag({ children, tone = "neutral", className = "" }) {
   const tones = {
-    neutral: "border-border bg-surface-alt text-ink",
+    neutral: "border-divider bg-surface-alt text-ink",
     primary: "border-primary-dark bg-primary-light text-primary-dark",
     success: "border-success-text bg-success-bg text-success-text",
     error: "border-error bg-error-bg text-error",
     warning: "border-warning bg-warning-bg text-ink",
   };
   return (
-    <span className={`inline-block border px-2 py-0.5 text-sm font-semibold ${tones[tone]} ${className}`}>
+    <span className={`inline-block rounded-full border px-3 py-0.5 text-sm font-semibold ${tones[tone]} ${className}`}>
       {children}
     </span>
   );

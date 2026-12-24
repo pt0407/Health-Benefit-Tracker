@@ -47,7 +47,7 @@ function ChoiceTiles({ name, options, value, onChange, labelledBy = "question-ti
       {options.map((o) => (
         <label
           key={String(o.value)}
-          className="flex min-h-14 items-center gap-3 rounded-lg border-2 border-ink bg-white px-4 py-2 text-lg has-[:checked]:border-primary has-[:checked]:bg-primary-light has-[:checked]:font-semibold"
+          className="flex min-h-14 items-center gap-3 rounded-lg border border-muted bg-white px-4 py-2 text-lg has-[:checked]:border-primary has-[:checked]:bg-primary-light has-[:checked]:font-semibold"
         >
           <input
             type="radio"
@@ -309,7 +309,7 @@ export default function QuizWizard() {
               <li key={st.key}>
                 <button
                   type="button" disabled={!jump} onClick={() => setStep(i)} aria-current={isCurrent ? "step" : undefined}
-                  className={`flex w-full items-start gap-3 border-l-4 px-3 py-2 text-left disabled:cursor-default ${isCurrent ? "border-accent bg-white" : "border-transparent"} ${jump ? "hover:bg-white" : ""}`}
+                  className={`flex w-full items-start gap-3 rounded-lg border-l-4 px-3 py-2 text-left disabled:cursor-default ${isCurrent ? "border-accent bg-white" : "border-transparent"} ${jump ? "hover:bg-white" : ""}`}
                 >
                   <span className="w-5 shrink-0 pt-0.5 text-sm font-bold tabular-nums">{answer ? <Icon name="check" className="h-4 w-4" /> : i + 1}</span>
                   <span className="min-w-0 flex-1">
@@ -332,7 +332,7 @@ export default function QuizWizard() {
         )}
         <p className="font-semibold tabular-nums" aria-live="polite">Question {step + 1} of {steps.length}</p>
         <div className="mt-2 flex gap-1 lg:hidden" aria-hidden="true">
-          {steps.map((st, i) => <span key={st.key} className={`h-2 flex-1 ${i <= step ? "bg-primary-dark" : "bg-divider"}`} />)}
+          {steps.map((st, i) => <span key={st.key} className={`h-2 flex-1 rounded-full ${i <= step ? "bg-primary-dark" : "bg-divider"}`} />)}
         </div>
 
         <form

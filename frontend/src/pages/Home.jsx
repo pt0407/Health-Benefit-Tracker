@@ -1,162 +1,151 @@
-import { useAuth } from "../auth/AuthContext.jsx";
-import DotGrid from "../components/brand/DotGrid.jsx";
+import { useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import Hills from "../components/brand/Hills.jsx";
 import Icon from "../components/shared/Icon.jsx";
-import { LinkButton } from "../components/ui/index.jsx";
+import { Button, LinkButton } from "../components/ui/index.jsx";
+import { COPY, PROGRAM_COUNT, searchCoverage } from "../lib/homeCopy.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-
-// What Civis checks, from data/programs/*.json (51 records).
-const COVERAGE = [
-  ["Food", "basket", ["SNAP", "WIC", "School lunch", "School Breakfast Program", "Summer meals for kids", "Senior meals", "Commodity Supplemental Food Program"]],
-  [
-    "Health coverage",
-    "heart",
-    [
-      "Medicaid", "Children's Medicaid", "CHIP", "CHIP Perinatal", "Medicaid for Pregnant Women",
-      "Medicaid for Parents and Caretakers", "Emergency Medicaid",
-      "Medicaid for the Elderly and People with Disabilities", "Medicaid Buy-In for Adults",
-      "Medicare", "Medicare Extra Help", "Medicare Savings Programs", "Texas Benefits Counseling",
-      "Primary Health Care Program", "Community health centers", "Title X family planning",
-      "Texas Family Planning Program", "Texas Nurse-Family Partnership", "Texas Vaccines for Children",
-    ],
-  ],
-  [
-    "Cash help",
-    "wallet",
-    [
-      "TANF", "Social Security retirement", "Earned Income Tax Credit", "Child Tax Credit",
-      "Free tax help (VITA)", "Child and Dependent Care Credit", "Credit for Other Dependents", "Child support services",
-    ],
-  ],
-  ["Utilities", "bolt", ["LIHEAP energy bill help", "Weatherization assistance", "Lifeline phone and internet"]],
-  ["Work and unemployment", "briefcase", ["Unemployment benefits", "Child care scholarships", "Senior community service jobs", "Job Corps"]],
-  [
-    "Disability",
-    "shield",
-    ["SSDI", "SSI", "Vocational rehabilitation", "Ticket to Work", "Work Incentives Planning", "Independent Living Services"],
-  ],
-  ["Education and child care", "book", ["Head Start", "Early Head Start", "Texas Pre-K"]],
-  ["Legal help", "scale", ["Free civil legal aid"]],
-];
-
-// Real output for one household from a local run of the matcher.
-const EXAMPLE = [
-  { name: "SNAP", detail: "Possible match", value: "Est. $349/mo" },
-  { name: "LIHEAP", detail: "Strong match", value: "Est. $146/mo" },
-  { name: "CHIP, for 2 children", detail: "Strong match", value: "Health coverage" },
-];
-
-const STEPS = [
-  ["Answer 10 questions", "Household, income, ages and a few yes or no questions."],
-  ["See your matches", "Sorted by estimated value, with the reason for each. Filter by type, level or time."],
-  ["Track what you apply for", "Keep status, dates and documents for each program. Needs an account."],
-];
 
 export default function Home() {
   usePageTitle("");
-  const { user } = useAuth();
-  return (
-    <>
-      <section className="relative overflow-hidden bg-primary-dark text-white">
-        <DotGrid className="pointer-events-none absolute inset-0" />
-        <div className="container-page relative grid gap-12 py-14 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:py-20">
-          <div>
-            <h1 className="max-w-[18ch] text-4xl text-white md:text-6xl">
-              Find out which benefits your household may qualify for
-            </h1>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <LinkButton to="/quiz" variant="gold" className="sm:min-w-44">Take the quiz</LinkButton>
-              {user ? (
-                <LinkButton to="/tracker" variant="light">Go to your tracker</LinkButton>
-              ) : (
-                <LinkButton to="/signin" variant="light">Sign in</LinkButton>
-              )}
-            </div>
-          </div>
+  const [params] = useSearchParams();
+  const lang = params.get("lang") === "es" ? "es" : "en";
+  const t = COPY[lang];
+  const [draft, setDraft] = useState("");
+  const [query, setQuery] = useState("");
+  const checksRef = useRef(null);
 
-          <figure className="panel overflow-hidden bg-white text-ink">
-            <figcaption className="bg-accent px-6 py-3 font-bold text-primary-dark">
-              Example: a family of 4 in Texas earning about $22,500
-            </figcaption>
-            <div className="p-6">
-              <p className="text-2xl font-bold">6 programs may fit</p>
-              <ul className="mt-4 divide-y divide-divider border-y border-divider">
-                {EXAMPLE.map((p) => (
-                  <li key={p.name} className="flex items-center justify-between gap-4 py-3">
+  function search(text) {
+    setDraft(text);
+    setQuery(text.trim());
+    checksRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    checksRef.current?.focus({ preventScroll: true });
+  }
+
+  const groups = searchCoverage(query);
+  const found = groups.reduce((n, g) => n + g.programs.length, 0);
+
+  return (
+    <div lang={lang}>
+      <section className="hero-sky relative overflow-hidden text-primary">
+        <Hills className="pointer-events-none absolute inset-x-0 bottom-0 h-64 w-full lg:h-96" />
+        <div className="relative mx-auto grid max-w-[90rem] lg:grid-cols-[1fr_30%]">
+          <div className="flex flex-col items-center px-4 pt-32 sm:px-8 lg:pt-44">
+            <h1 className="hero-title max-w-[8.5ch] text-center text-canvas">{t.title}</h1>
+
+            <form
+              role="search"
+              className="mt-14 flex w-full max-w-md items-center rounded-full bg-canvas p-1.5 pl-6 focus-within:ring-3 focus-within:ring-primary"
+              onSubmit={(e) => {
+                e.preventDefault();
+                search(draft);
+              }}
+            >
+              <label htmlFor="home-search" className="sr-only">{t.searchLabel}</label>
+              <input
+                id="home-search"
+                type="search"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder={t.placeholder}
+                className="min-w-0 flex-1 bg-transparent placeholder:text-muted focus-visible:shadow-none focus-visible:outline-none"
+              />
+              <button type="submit" aria-label={t.search} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-canvas hover:bg-primary-hover">
+                <Icon name="search" className="h-5 w-5" />
+              </button>
+            </form>
+
+            <ul className="mt-6 flex flex-wrap justify-center gap-3">
+              {t.chips.map((c) => (
+                <li key={c}>
+                  <button type="button" onClick={() => search(c)} className="min-h-11 rounded-full bg-primary-light px-5 hover:bg-canvas">{c}</button>
+                </li>
+              ))}
+            </ul>
+
+            <LinkButton to="/quiz" className="mt-8 min-w-44">{t.quiz}</LinkButton>
+
+            <figure className="mt-16 grid w-full max-w-2xl gap-6 rounded-t-lg bg-primary-light p-6 sm:grid-cols-[1fr_1.15fr] sm:p-10">
+              <figcaption>
+                <p className="max-w-[12ch] text-[2rem] leading-none font-medium tracking-title">{t.cardTitle}</p>
+                <p className="mt-4 text-sm">{t.cardNote}</p>
+              </figcaption>
+              <ul className="divide-y divide-border/50">
+                {t.example.map(([name, detail, value]) => (
+                  <li key={name} className="flex items-center justify-between gap-4 py-3">
                     <div>
-                      <p className="font-bold">{p.name}</p>
-                      <p className="text-muted">{p.detail}</p>
+                      <p className="font-medium">{name}</p>
+                      <p className="text-sm">{detail}</p>
                     </div>
-                    <p className="shrink-0 font-semibold tabular-nums">{p.value}</p>
+                    <p className="shrink-0 tabular-nums">{value}</p>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-muted">Example only. Dollar amounts are estimates.</p>
-            </div>
-          </figure>
+              <p className="flex flex-wrap items-center gap-3 border-t border-border/50 pt-5 text-lg sm:col-span-2">
+                {t.prove}
+                <span className="rounded-full border border-primary px-3 py-0.5 text-sm">{t.soon}</span>
+              </p>
+            </figure>
+          </div>
+
+          <div className="flex flex-col justify-between gap-10 bg-primary px-8 py-10 text-center text-canvas lg:border-l lg:border-canvas/60 lg:bg-transparent lg:px-10 lg:pt-48 lg:pb-12">
+            <p className="text-2xl leading-tight">
+              <span className="mb-3 block text-6xl font-medium tracking-title">{PROGRAM_COUNT}</span>
+              {t.programs}
+            </p>
+            <p className="mx-auto max-w-[24ch]">{t.award}</p>
+          </div>
         </div>
       </section>
 
-      <section className="container-page py-14" aria-labelledby="checks-title">
-        <h2 id="checks-title">What Civis checks</h2>
-        <table className="mt-5 w-full border-collapse text-left">
-          <caption className="sr-only">Programs Civis checks, grouped by type</caption>
-          <thead>
-            <tr className="border-b-2 border-ink">
-              <th scope="col" className="w-2/5 py-2 pr-4 font-bold md:w-1/3">Type of help</th>
-              <th scope="col" className="py-2 font-bold">Programs</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COVERAGE.map(([type, icon, programs]) => (
-              <tr key={type} className="border-b border-divider align-top">
-                <th scope="row" className="py-3 pr-4 font-bold">
-                  <span className="flex items-start gap-2.5 text-primary-dark">
-                    <Icon name={icon} className="mt-0.5 h-5 w-5" />
-                    <span className="text-ink">{type}</span>
-                  </span>
-                </th>
-                <td className="py-3">{programs.join(", ")}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section className="border-y border-divider bg-surface-alt" aria-labelledby="how-title">
-        <div className="container-page py-14">
-          <h2 id="how-title">How it works</h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
-            {STEPS.map(([title, text], i) => (
-              <li key={title} className="flex gap-4 md:block">
-                <span
-                  aria-hidden="true"
-                  className="num-badge flex h-12 w-12 shrink-0 items-center justify-center bg-primary-dark text-2xl font-extrabold text-white"
-                >
-                  {i + 1}
-                </span>
-                <div className="md:mt-4">
-                  <h3>{title}</h3>
-                  <p className="mt-2">{text}</p>
-                </div>
+      <section className="container-page scroll-mt-4 py-20 outline-none" aria-labelledby="checks-title" ref={checksRef} tabIndex={-1}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="checks-title" role="status">
+            {!query ? t.checks : found ? t.results(found, query) : t.none(query)}
+          </h2>
+          {query && <Button variant="secondary" onClick={() => { setDraft(""); setQuery(""); }}>{t.clear}</Button>}
+        </div>
+        {found ? (
+          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+            {groups.map((g) => (
+              <li key={g.id} className="rounded-lg bg-primary-light p-6">
+                <h3 className="flex items-center gap-3">
+                  <Icon name={g.icon} className="h-6 w-6" />
+                  {g[lang]}
+                </h3>
+                <p className="mt-3" lang="en">{g.programs.join(", ")}</p>
               </li>
             ))}
-          </ol>
-        </div>
+          </ul>
+        ) : (
+          <p className="mt-4 max-w-[60ch] text-lg">{t.noneHelp}</p>
+        )}
       </section>
 
-      <section className="container-page py-12" aria-labelledby="before-title">
-        <div className="flex flex-col gap-5 rounded-lg border-l-8 border-accent bg-primary-lighter p-5 md:flex-row md:items-center md:justify-between md:p-6">
+      <section className="container-page pb-20" aria-labelledby="how-title">
+        <h2 id="how-title">{t.how}</h2>
+        <ol className="mt-8 grid gap-10 md:grid-cols-3">
+          {t.steps.map(([title, text], i) => (
+            <li key={title}>
+              <span aria-hidden="true" className="num-badge flex h-12 w-12 items-center justify-center bg-primary text-xl text-canvas">{i + 1}</span>
+              <h3 className="mt-4">{title}</h3>
+              <p className="mt-2">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="container-page" aria-labelledby="before-title">
+        <div className="flex flex-col gap-8 rounded-lg bg-primary p-8 text-canvas md:flex-row md:items-center md:justify-between md:p-12">
           <div>
-            <h2 id="before-title" className="text-xl">Before you start</h2>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>Have your household size, rough income and children's ages ready.</li>
-              <li>Civis estimates. Only the agency that runs a program decides who qualifies.</li>
-              <li>Answers are saved in this browser and sent to Civis only to check programs.</li>
+            <h2 id="before-title" className="text-canvas">{t.before}</h2>
+            <ul className="mt-4 list-disc space-y-1 pl-5">
+              {t.beforeList.map((x) => <li key={x}>{x}</li>)}
             </ul>
           </div>
-          <LinkButton to="/quiz" className="shrink-0 md:min-w-44">Take the quiz</LinkButton>
+          <LinkButton to="/quiz" variant="light" className="shrink-0">{t.quiz}</LinkButton>
         </div>
       </section>
-    </>
+    </div>
   );
 }
