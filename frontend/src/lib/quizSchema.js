@@ -8,15 +8,19 @@ export const US_STATES = [
   "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC",
 ];
 
-// Representative income for each bracket. The contract also carries the bracket
-// label so the backend can tell an estimate from an exact figure.
-export const INCOME_BRACKETS = [
-  { value: "<15k", label: "Under $15,000", income: 10000 },
-  { value: "15-30k", label: "$15,000 to $30,000", income: 22500 },
-  { value: "30-50k", label: "$30,000 to $50,000", income: 40000 },
-  { value: "50-75k", label: "$50,000 to $75,000", income: 62500 },
-  { value: "75k+", label: "Over $75,000", income: 90000 },
+export const MAX_INCOME = 10_000_000;
+
+// The quiz asks for an exact income. It used to ask for one of these ranges, and
+// answers saved back then still hold one, so the labels are kept to display them.
+const INCOME_BRACKETS = [
+  { value: "<15k", label: "Under $15,000" },
+  { value: "15-30k", label: "$15,000 to $30,000" },
+  { value: "30-50k", label: "$30,000 to $50,000" },
+  { value: "50-75k", label: "$50,000 to $75,000" },
+  { value: "75k+", label: "Over $75,000" },
 ];
+
+export const formatIncome = (v) => (v == null ? null : `$${v.toLocaleString("en-US")}`);
 
 export const EMPLOYMENT = [
   { value: "employed", label: "Employed" },
@@ -60,6 +64,12 @@ export const INITIAL = {
 export function normalizeAnswers(saved) {
   const merged = { ...INITIAL, ...(saved || {}) };
   merged.children_ages = Array.isArray(merged.children_ages) ? merged.children_ages : [];
+  // A saved range only held a stand-in income, which can wrongly rule programs in
+  // or out, so the income question is asked again.
+  if (merged.income_bracket) {
+    merged.income_bracket = null;
+    merged.annual_income = null;
+  }
   if (merged.has_children && !merged.child_count) merged.child_count = merged.children_ages.length || 1;
   return merged;
 }
@@ -82,7 +92,7 @@ export function summarizeAnswers(a) {
   const rows = [
     ["State", a.state],
     ["Household", a.household_size ? `${a.household_size} ${a.household_size === 1 ? "person" : "people"}` : null],
-    ["Income", labelOf(INCOME_BRACKETS, a.income_bracket)],
+    ["Income", labelOf(INCOME_BRACKETS, a.income_bracket) ?? formatIncome(a.annual_income)],
     ["Work", labelOf(EMPLOYMENT, a.employment_status)],
     ["Your age", a.age != null ? String(a.age) : null],
     [
