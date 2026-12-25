@@ -5,6 +5,9 @@ import { Button, LinkButton } from "../components/ui/index.jsx";
 import { COPY, PROGRAM_COUNT, searchCoverage } from "../lib/homeCopy.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
 
+// Our own icons, not the programs' official logos: those need the agencies' permission.
+const PROGRAM_ICONS = { SNAP: "basket", Medicaid: "heart", WIC: "baby" };
+
 export default function Home() {
   usePageTitle("");
   const [params] = useSearchParams();
@@ -90,10 +93,17 @@ export default function Home() {
               <span className="mb-3 block text-4xl font-medium tracking-title">{PROGRAM_COUNT}</span>
               {t.programs}
             </p>
-            <div className="text-[0.9375rem] leading-snug">
+            <div className="flex flex-col items-center text-[0.9375rem] leading-snug">
               <p>{t.include[0]}</p>
-              <ul className="my-2 text-[1.75rem] leading-[1.05] font-medium tracking-title">
-                {t.include[1].map((name) => <li key={name}>{name}</li>)}
+              <ul className="my-3 w-fit space-y-2 text-left text-[1.75rem] leading-none font-medium tracking-title">
+                {t.include[1].map((name) => (
+                  <li key={name} className="flex items-center gap-3.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-canvas text-primary">
+                      <Icon name={PROGRAM_ICONS[name]} className="h-5 w-5" />
+                    </span>
+                    {name}
+                  </li>
+                ))}
               </ul>
               <p>{t.include[2]}</p>
             </div>
