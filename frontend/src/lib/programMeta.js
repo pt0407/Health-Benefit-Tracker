@@ -70,7 +70,8 @@ export function enrich(match, byId) {
     : (match.next_steps || []).flatMap((s) => s.documents || []);
   return {
     ...match,
-    category: rec?.category ?? "other",
+    // Only the health coverage check returns programs without an id.
+    category: rec?.category ?? (match.program_id ? "other" : "health"),
     level: rec?.type ?? "unknown",
     processingDays: days,
     bucket: processingBucket(days),

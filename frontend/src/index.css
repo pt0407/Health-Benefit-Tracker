@@ -122,6 +122,8 @@
   .num-badge { border-radius: 999px; }
   .btn-danger { background: #fff; border-color: var(--color-error); color: var(--color-error); }
   .btn-danger:hover { background: var(--color-error-bg); color: var(--color-error); text-decoration: none; }
+  /* Full-width toggles sit inside a clipped box, so their focus ring is drawn inside. */
+  .row-toggle:focus-visible { outline-offset: -4px; box-shadow: none; }
   .btn:disabled {
     background: var(--color-divider);
     border-color: var(--color-divider);
