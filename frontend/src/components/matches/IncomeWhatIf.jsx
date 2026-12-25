@@ -1,4 +1,4 @@
-// "What if your income changes?" Re-runs the rules-only matcher at a grid of
+// The slider and chart on the income page. Re-runs the rules-only matcher at a grid of
 // incomes (POST /api/income-scenarios) and shows what the household would gain
 // or lose, including the benefits cliff: earning more but ending up with less.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -12,6 +12,7 @@ const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 
 // Chart color: the site's info blue (passes the dataviz lightness and contrast checks).
 const LINE = "#5e99d5";
+const TIP_WIDTH = 256;
 const GRID = "#cfdcee";
 const INK_MUTED = "#48658a";
 
@@ -41,8 +42,9 @@ const benefitsYear = (s) => s.total_estimated_monthly_value * 12;
 function Chart({ scenarios, currentIndex, selected, onSelect }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState(null);
-  const height = width < 480 ? 220 : 260;
-  const pad = { top: 16, right: 16, bottom: 32, left: width < 480 ? 44 : 56 };
+  // The label sits in the space above the plot, so it never covers the line or the axis.
+  const height = width < 480 ? 270 : 330;
+  const pad = { top: 76, right: 16, bottom: 32, left: width < 480 ? 44 : 56 };
   const w = width - pad.left - pad.right;
   const h = height - pad.top - pad.bottom;
   const maxX = scenarios[scenarios.length - 1].annual_income || 1;
@@ -73,7 +75,7 @@ function Chart({ scenarios, currentIndex, selected, onSelect }) {
   };
   const shown = hover ?? selected;
   const s = scenarios[shown];
-  const tipLeft = Math.min(Math.max(x(s.annual_income) - 90, 0), width - 180);
+  const tipLeft = Math.min(Math.max(x(s.annual_income) - TIP_WIDTH / 2, 0), width - TIP_WIDTH);
 
   return (
     <div ref={ref} className="relative mt-4 select-none">
@@ -106,8 +108,8 @@ function Chart({ scenarios, currentIndex, selected, onSelect }) {
       </svg>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1 w-[180px] rounded border border-border bg-white px-3 py-2 text-sm shadow-sm"
-        style={{ left: tipLeft }}
+        className="pointer-events-none absolute top-0 rounded border border-border bg-white px-3 py-2 text-sm shadow-sm"
+        style={{ left: tipLeft, width: TIP_WIDTH }}
       >
         <p className="font-bold tabular-nums">{usd(benefitsYear(s))}/yr in benefits</p>
         <p className="text-muted">
@@ -128,7 +130,7 @@ function ProgramList({ title, ids, byId, tone }) {
   if (!ids.length) return null;
   return (
     <div>
-      <h3 className="text-lg">{title}</h3>
+      <h2 className="text-lg">{title}</h2>
       <ul className="mt-1 space-y-1">
         {(all ? ids : ids.slice(0, LIST_LIMIT)).map((id) => {
           const p = byId[id];
@@ -200,13 +202,7 @@ export default function IncomeWhatIf({ profile }) {
   }, [state, selected]);
 
   return (
-    <section aria-labelledby="what-if-title" className="mt-8 rounded-lg border border-border p-4 sm:p-6">
-      <h2 id="what-if-title" className="text-2xl">What if your income changes?</h2>
-      <p className="mt-2 max-w-[70ch]">
-        A raise can mean losing a benefit worth more than the raise. Move the slider to see which programs you would gain or
-        lose, and what you would have in total each year.
-      </p>
-
+    <>
       {state.status === "loading" && <p className="mt-4 text-muted" role="status">Checking every program at different incomes…</p>}
       {state.status === "error" && (
         <Alert variant="error" title="We couldn't load this comparison" className="mt-4">
@@ -296,7 +292,7 @@ export default function IncomeWhatIf({ profile }) {
             )}
           </div>
 
-          <h3 className="mt-8 text-lg">Estimated benefits per year at each income</h3>
+          <h2 className="mt-10 text-xl">Estimated benefits per year at each income</h2>
           <p className="text-sm text-muted">Each drop is a program's income limit. Tap or click the chart to move the slider there.</p>
           <Chart scenarios={view.data.scenarios} currentIndex={view.currentIndex} selected={selected} onSelect={setSelected} />
           {view.cliff && (
@@ -335,6 +331,6 @@ export default function IncomeWhatIf({ profile }) {
           </p>
         </>
       )}
-    </section>
+    </>
   );
 }

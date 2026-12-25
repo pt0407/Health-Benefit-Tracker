@@ -7,6 +7,7 @@ import Apply from "./pages/Apply.jsx";
 import Ask from "./pages/Ask.jsx";
 import Documents from "./pages/Documents.jsx";
 import Home from "./pages/Home.jsx";
+import Income from "./pages/Income.jsx";
 import Matches from "./pages/Matches.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import SignIn from "./pages/SignIn.jsx";
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/quiz" element={<QuizWizard />} />
           <Route path="/matches" element={<Matches />} />
           <Route path="/results" element={<Navigate to="/matches" replace />} />
+          <Route path="/income" element={<Income />} />
           <Route path="/documents" element={<Documents />} />
           <Route path="/apply" element={<Apply />} />
           <Route path="/ask" element={<Ask />} />
