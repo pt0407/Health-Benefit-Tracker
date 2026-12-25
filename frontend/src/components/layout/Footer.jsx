@@ -7,7 +7,7 @@ import { LinkButton } from "../ui/index.jsx";
 // Spanish shows only on the translated landing page.
 const COPY = {
   en: {
-    title: ["Let’s find", "what you", "qualify for"],
+    title: ["Let’s find what", "you qualify for"],
     quiz: "Take the quiz",
     nav: "Footer",
     links: [["/quiz", "Check benefits"], ["/matches", "Your matches"], ["/documents", "Documents"], ["/ask", "Ask Civis"], ["/tracker", "Tracker"]],
@@ -17,7 +17,7 @@ const COPY = {
     ],
   },
   es: {
-    title: ["Veamos a", "qué ayuda", "calificas"],
+    title: ["Veamos a qué", "ayuda calificas"],
     quiz: "Empezar (en inglés)",
     nav: "Pie de página",
     links: [["/quiz", "Revisar beneficios"], ["/matches", "Tus resultados"], ["/documents", "Documentos"], ["/ask", "Pregunta a Civis"], ["/tracker", "Seguimiento"]],
@@ -95,7 +95,7 @@ export default function Footer({ lang = "en" }) {
     >
       <div className="footer-dome absolute" />
       <div className="footer-night absolute inset-0" />
-      <div className="container-page relative grid grid-cols-[1fr_8.5rem] items-center gap-x-6 gap-y-7 py-10 sm:grid-cols-[1fr_14rem] lg:grid-cols-[1.7fr_0.8fr_1fr] lg:gap-x-10 lg:py-14">
+      <div className="container-page relative grid grid-cols-[1fr_8.5rem] items-center gap-x-6 gap-y-6 py-9 sm:grid-cols-[1fr_12rem] lg:grid-cols-[2.3fr_0.7fr_0.8fr] lg:gap-x-10 lg:py-11">
         <div className="relative z-10 col-span-2 lg:col-span-1">
           <h2 className="footer-title">
             {t.title.map((line, i) => <span key={line} style={{ "--i": i }}>{line} </span>)}
@@ -108,7 +108,7 @@ export default function Footer({ lang = "en" }) {
           <ul>
             {t.links.map(([to, label], i) => (
               <li key={to} className="footer-item" style={{ "--i": i + 1 }}>
-                <Link to={to} className="inline-block py-2 text-white no-underline hover:text-white hover:underline">{label}</Link>
+                <Link to={to} className="inline-block py-1.5 text-white no-underline hover:text-white hover:underline">{label}</Link>
               </li>
             ))}
           </ul>
