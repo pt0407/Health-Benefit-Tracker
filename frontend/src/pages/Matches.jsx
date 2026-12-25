@@ -248,9 +248,12 @@ export default function Matches() {
         )}
 
         {result.warnings?.length > 0 && (
-          <Alert variant="warning" title="Worth knowing" className="mt-6">
-            <ul className="space-y-1">{result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
-          </Alert>
+          // Closed at first, because the health coverage note can fill a whole screen. Open outside
+          // Texas, where the first note says that state programs weren't checked.
+          <details open={!inTexas} className="mt-4 rounded-lg bg-warning-bg px-4 py-3">
+            <summary className="font-semibold">Worth knowing ({plural(result.warnings.length, "note")})</summary>
+            <ul className="mt-2 max-w-[75ch] list-disc space-y-2 pl-5">{result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+          </details>
         )}
       </section>
 
