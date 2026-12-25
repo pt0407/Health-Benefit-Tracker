@@ -29,7 +29,7 @@ export default function Layout({ children }) {
       </div>
       <div className="relative z-30"><Header overSky={home} /></div>
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
-      <Footer />
+      <Footer lang={es ? "es" : "en"} />
     </div>
   );
 }
