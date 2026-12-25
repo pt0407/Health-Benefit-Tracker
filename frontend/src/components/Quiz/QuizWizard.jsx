@@ -4,13 +4,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../auth/AuthContext.jsx";
 import { matchBenefits } from "../../api/benefitsApi.js";
 import {
   CITIZENSHIP, EMPLOYMENT, INITIAL, INSURANCE, MAX_INCOME, US_STATES,
   formatIncome, normalizeAnswers, toProfile,
 } from "../../lib/quizSchema.js";
-import { clearAnswers, getAnswers, saveAnswers, saveResults, scopeFor } from "../../lib/userData.js";
+import { clearAnswers, getAnswers, saveAnswers, saveResults, SCOPE } from "../../lib/userData.js";
 import { withHealthPending } from "../../lib/healthCheck.js";
 import { usePageTitle } from "../../lib/usePageTitle.js";
 import { preloadProgramCatalog } from "../../lib/useProgramCatalog.js";
@@ -86,12 +85,10 @@ function NumberInput({ id, value, onChange, min, max, placeholder, labelledBy = 
 
 export default function QuizWizard() {
   usePageTitle("Check benefits");
-  const { user } = useAuth();
-  const scope = scopeFor(user?.email);
   const navigate = useNavigate();
 
   // Saved answers are read once when the quiz opens.
-  const [initial] = useState(() => getAnswers(scope));
+  const [initial] = useState(() => getAnswers(SCOPE));
   const [form, setForm] = useState(() => normalizeAnswers(initial?.answers));
   // Finished answers reopen at the first question, unless one of them now needs an answer.
   const [step, setStep] = useState(() =>
@@ -110,8 +107,8 @@ export default function QuizWizard() {
 
   // Save a draft after every change (never overwrite saved answers with the empty form).
   useEffect(() => {
-    if (dirty.current) saveAnswers(scope, form, { complete: false });
-  }, [form, scope]);
+    if (dirty.current) saveAnswers(SCOPE, form, { complete: false });
+  }, [form]);
 
   useEffect(preloadProgramCatalog, []);
 
@@ -287,8 +284,8 @@ export default function QuizWizard() {
       // Rules-only matches come back at once; Matches adds the slow health coverage check.
       const profile = toProfile(form);
       const result = withHealthPending(await matchBenefits(profile, { health: false }), profile);
-      saveAnswers(scope, form, { complete: true });
-      saveResults(scope, result);
+      saveAnswers(SCOPE, form, { complete: true });
+      saveResults(SCOPE, result);
       navigate("/matches");
     } catch {
       setError("We couldn't reach the benefits checker. Check your connection and select See my benefits again.");
@@ -297,7 +294,7 @@ export default function QuizWizard() {
   }
 
   function startOver() {
-    clearAnswers(scope);
+    clearAnswers(SCOPE);
     dirty.current = false;
     setForm(INITIAL);
     setStep(0);

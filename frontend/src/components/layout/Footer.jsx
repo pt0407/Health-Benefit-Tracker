@@ -23,7 +23,6 @@ export default function Footer() {
               <li><Link to="/documents" className={link}>Documents</Link></li>
               <li><Link to="/ask" className={link}>Ask Civis</Link></li>
               <li><Link to="/tracker" className={link}>Tracker</Link></li>
-              <li><Link to="/signin" className={link}>Sign in</Link></li>
             </ul>
           </nav>
         </div>

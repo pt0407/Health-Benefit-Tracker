@@ -19,7 +19,6 @@ export const getHolderName = () => state.name;
 
 const update = (kind, change) => set({ ...state, files: { ...state.files, [kind]: change(state.files[kind] ?? []) } });
 export const removeFile = (kind, id) => update(kind, (list) => list.filter((f) => f.id !== id));
-export const clearFiles = () => set({ name: "", files: {} });
 
 let nextId = 1;
 export async function addFile(kind, file) {

@@ -14,7 +14,7 @@ export function isWaitingFor(current, profile) {
 }
 
 // Runs each profile's check once, however many times the page asks: leaving and coming
-// back, or signing in, must not start (and pay for) a second AI call.
+// back must not start (and pay for) a second AI call.
 export function createHealthChecker(fetchFull) {
   const checks = new Map();
   return (profile) => {

@@ -1,8 +1,7 @@
 // Results page. Dollar values are estimates, labeled as Person 3 chose (see PR #18).
-// Filters and sort live in the URL, so a reload or the sign in round trip keeps them.
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext.jsx";
+// Filters and sort live in the URL, so a reload keeps them.
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import MatchGroup from "../components/matches/MatchGroup.jsx";
 import MatchRow from "../components/matches/MatchRow.jsx";
 import Icon from "../components/shared/Icon.jsx";
@@ -15,7 +14,7 @@ import { exportWorksheetPdf } from "../api/benefitsApi.js";
 import { useHealthCheck } from "../lib/useHealthCheck.js";
 import { useProgramCatalog } from "../lib/useProgramCatalog.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-import { addTrackerEntry, entryKeyFor, getAnswers, getTracker, scopeFor, setPendingApply } from "../lib/userData.js";
+import { addTrackerEntry, entryKeyFor, getAnswers, getTracker, SCOPE } from "../lib/userData.js";
 
 const usd = (v) => `$${Math.round(v).toLocaleString()}`;
 const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
@@ -34,25 +33,16 @@ const toggle = (list, value) => (list.includes(value) ? list.filter((x) => x !==
 
 export default function Matches() {
   usePageTitle("Your matches");
-  const { user } = useAuth();
-  const scope = scopeFor(user?.email);
-  const location = useLocation();
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const catalog = useProgramCatalog();
-  const [flash, setFlash] = useState(location.state?.flash ?? null);
   const [added, setAdded] = useState(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [tracked, setTracked] = useState(() => (user ? getTracker(user.email).map((e) => e.id) : []));
+  const [tracked, setTracked] = useState(() => getTracker(SCOPE).map((e) => e.id));
 
-  useEffect(() => {
-    setTracked(user ? getTracker(user.email).map((e) => e.id) : []);
-  }, [user, flash]);
-
-  const { result, health, retryHealth } = useHealthCheck(scope);
-  const answers = useMemo(() => getAnswers(scope)?.answers, [scope]);
+  const { result, health, retryHealth } = useHealthCheck(SCOPE);
+  const answers = useMemo(() => getAnswers(SCOPE)?.answers, []);
 
   const programs = useMemo(
     () => (result ? result.matched_programs.map((m) => enrich(m, catalog.byId)) : []),
@@ -110,12 +100,7 @@ export default function Matches() {
   }
 
   function onApply(program) {
-    if (!user) {
-      setPendingApply(program);
-      navigate(`/signin?next=${encodeURIComponent(location.pathname + location.search)}`);
-      return;
-    }
-    const r = addTrackerEntry(user.email, program);
+    const r = addTrackerEntry(SCOPE, program);
     setTracked(r.entries.map((e) => e.id));
     setAdded(`${program.program} was added to your tracker.`);
   }
@@ -129,7 +114,6 @@ export default function Matches() {
   const catCounts = programs.reduce((acc, p) => ({ ...acc, [p.category]: (acc[p.category] || 0) + 1 }), {});
   const bucketCounts = programs.reduce((acc, p) => ({ ...acc, [p.bucket]: (acc[p.bucket] || 0) + 1 }), {});
   const inTexas = !answers || answers.state === "TX"; // state programs only exist for Texas
-  const message = flash || added;
   const row = (p, headingLevel) => (
     <MatchRow key={p.program_id || p.program} program={p} headingLevel={headingLevel} inTracker={tracked.includes(entryKeyFor(p))} onApply={onApply} />
   );
@@ -149,9 +133,9 @@ export default function Matches() {
 
   return (
     <div className="container-page py-8 lg:py-12">
-      {message && (
-        <Alert variant="success" title="Added to your tracker" className="mb-6" onDismiss={() => { setFlash(null); setAdded(null); }}>
-          <p>{message} <Link to="/tracker">View your tracker</Link></p>
+      {added && (
+        <Alert variant="success" title="Added to your tracker" className="mb-6" onDismiss={() => setAdded(null)}>
+          <p>{added} <Link to="/tracker">View your tracker</Link></p>
         </Alert>
       )}
 

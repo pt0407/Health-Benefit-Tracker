@@ -42,6 +42,19 @@ export function writeJSON(key, data) {
   }
 }
 
+// Every Civis key in storage, without the prefix.
+export function listKeys() {
+  try {
+    const s = store();
+    if (!s) return [];
+    return Array.from({ length: s.length }, (_, i) => s.key(i))
+      .filter((k) => k?.startsWith(PREFIX))
+      .map((k) => k.slice(PREFIX.length));
+  } catch {
+    return [];
+  }
+}
+
 export function removeKey(key) {
   try {
     store()?.removeItem(PREFIX + key);
