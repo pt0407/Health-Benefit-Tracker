@@ -1,23 +1,17 @@
 // Everything Civis keeps in this browser: saved quiz answers, the latest results,
-// the application tracker, and a one-shot "I applied" intent that survives sign in.
+// and the application tracker.
 // Pure functions over storage.js, so they can be tested without a browser.
-import { readEntry, readJSON, writeJSON, removeKey } from "./storage.js";
-import { normalizeEmail } from "./credentials.js";
+import { listKeys, readEntry, readJSON, writeJSON, removeKey } from "./storage.js";
 
 export const STATUSES = ["Not started", "Preparing", "Submitted", "Under review", "Approved", "Denied"];
-const PENDING_MAX_AGE_MS = 30 * 60 * 1000;
 
-export const scopeFor = (email) => (email ? normalizeEmail(email) : "guest");
+// Whose data to use. There are no accounts, so each browser has one set, under the name
+// it has always had for people who never signed in.
+export const SCOPE = "guest";
 
 export function todayISO(now = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
-// Only same-site paths are allowed as a redirect target after sign in.
-export function safeNext(next, fallback) {
-  if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
-  return next;
 }
 
 // ---- Quiz answers and results ----
@@ -62,19 +56,19 @@ export function saveDocumentsReady(scope, ready) {
 
 // ---- Tracker ----
 
-const trackerKey = (email) => `tracker:${normalizeEmail(email)}`;
+const trackerKey = (scope) => `tracker:${scope}`;
 const slug = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function entryKeyFor(program) {
   return program.program_id || slug(program.program);
 }
 
-export function getTracker(email) {
-  const data = readJSON(trackerKey(email), []);
+export function getTracker(scope) {
+  const data = readJSON(trackerKey(scope), []);
   return Array.isArray(data) ? data : [];
 }
-export function saveTracker(email, entries) {
-  return writeJSON(trackerKey(email), entries);
+export function saveTracker(scope, entries) {
+  return writeJSON(trackerKey(scope), entries);
 }
 
 function documentsFor(program) {
@@ -85,8 +79,8 @@ function documentsFor(program) {
 }
 
 // Adds one entry per program. Applying twice never duplicates.
-export function addTrackerEntry(email, program, now = new Date()) {
-  const entries = getTracker(email);
+export function addTrackerEntry(scope, program, now = new Date()) {
+  const entries = getTracker(scope);
   const id = entryKeyFor(program);
   const existing = entries.find((e) => e.id === id);
   if (existing) return { entries, entry: existing, added: false };
@@ -106,44 +100,50 @@ export function addTrackerEntry(email, program, now = new Date()) {
     updatedAt: now.toISOString(),
   };
   const next = [...entries, entry];
-  saveTracker(email, next);
+  saveTracker(scope, next);
   return { entries: next, entry, added: true };
 }
 
-export function updateTrackerEntry(email, id, patch, now = new Date()) {
-  const next = getTracker(email).map((e) => (e.id === id ? { ...e, ...patch, updatedAt: now.toISOString() } : e));
-  saveTracker(email, next);
+export function updateTrackerEntry(scope, id, patch, now = new Date()) {
+  const next = getTracker(scope).map((e) => (e.id === id ? { ...e, ...patch, updatedAt: now.toISOString() } : e));
+  saveTracker(scope, next);
   return next;
 }
 
-export function removeTrackerEntry(email, id) {
-  const next = getTracker(email).filter((e) => e.id !== id);
-  saveTracker(email, next);
+export function removeTrackerEntry(scope, id) {
+  const next = getTracker(scope).filter((e) => e.id !== id);
+  saveTracker(scope, next);
   return next;
 }
 
-// ---- "I applied" intent kept across the sign in round trip ----
+// ---- Data from the old demo sign in ----
 
-export function setPendingApply(snapshot, now = Date.now()) {
-  return writeJSON("pending-apply", { snapshot, at: now });
-}
-export function takePendingApply(now = Date.now()) {
-  const data = readJSON("pending-apply", null);
-  removeKey("pending-apply");
-  if (!data || typeof data.at !== "number" || now - data.at > PENDING_MAX_AGE_MS) return null;
-  return data.snapshot ?? null;
-}
-
-// ---- Guest data carried into an account ----
-
-// Newer guest answers and results replace the account's copy; the guest copy is then cleared.
-export function mergeGuestInto(email) {
-  const scope = scopeFor(email);
-  for (const kind of ["answers", "results", "documents"]) {
-    const guest = readEntry(`${kind}:guest`);
-    if (!guest) continue;
-    const mine = readEntry(`${kind}:${scope}`);
-    if (!mine || guest.savedAt > mine.savedAt) writeJSON(`${kind}:${scope}`, guest.data);
-    removeKey(`${kind}:guest`);
+// Civis used to have a demo sign in that saved under an email instead of SCOPE. Moves
+// anything found there into SCOPE, so nobody loses a tracker. Runs once at startup, and
+// does nothing when there is no such data.
+export function adoptAccountData() {
+  for (const key of listKeys()) {
+    const [, kind, owner] = /^(answers|results|documents|tracker):(.+)$/.exec(key) ?? [];
+    if (!kind || owner === SCOPE) continue;
+    const old = readEntry(key);
+    if (!old) continue;
+    const target = `${kind}:${SCOPE}`;
+    const mine = readEntry(target);
+    let moved = true;
+    if (kind === "tracker") moved = saveTracker(SCOPE, mergeTrackers(getTracker(SCOPE), getTracker(owner)));
+    else if (!mine || old.savedAt > mine.savedAt) moved = writeJSON(target, old.data);
+    if (moved) removeKey(key); // when storage is full the old copy stays for next time
   }
+  removeKey("session");
+  removeKey("pending-apply");
+}
+
+// One entry per program: the copy changed last wins.
+function mergeTrackers(a, b) {
+  const byId = new Map(a.map((e) => [e.id, e]));
+  for (const e of b) {
+    const other = byId.get(e.id);
+    if (!other || e.updatedAt > other.updatedAt) byId.set(e.id, e);
+  }
+  return [...byId.values()];
 }

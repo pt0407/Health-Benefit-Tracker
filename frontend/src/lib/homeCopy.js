@@ -94,7 +94,7 @@ export const COPY = {
     steps: [
       ["Answer 10 questions", "Household, income, ages and a few yes or no questions."],
       ["See your matches", "Sorted by estimated value, with the reason for each."],
-      ["Track what you apply for", "Keep status, dates and documents for each program. Needs an account."],
+      ["Track what you apply for", "Keep status, dates and documents for each program."],
     ],
     before: "Before you start",
     beforeList: [
@@ -127,7 +127,7 @@ export const COPY = {
     steps: [
       ["Responde 10 preguntas", "Tu hogar, ingresos, edades y algunas preguntas de sí o no. Por ahora están en inglés."],
       ["Ve tus resultados", "Ordenados por valor estimado, con la razón de cada uno."],
-      ["Da seguimiento a tus solicitudes", "Guarda el estado, las fechas y los documentos de cada programa. Necesitas una cuenta."],
+      ["Da seguimiento a tus solicitudes", "Guarda el estado, las fechas y los documentos de cada programa."],
     ],
     before: "Antes de empezar",
     beforeList: [

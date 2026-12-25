@@ -1,19 +1,16 @@
 // "What if your income changes?" on its own page, opened from the matches page.
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext.jsx";
 import IncomeWhatIf from "../components/matches/IncomeWhatIf.jsx";
 import { LinkButton } from "../components/ui/index.jsx";
 import { toProfile } from "../lib/quizSchema.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-import { getAnswers, getResults, scopeFor } from "../lib/userData.js";
+import { getAnswers, getResults, SCOPE } from "../lib/userData.js";
 
 export default function Income() {
   usePageTitle("What if your income changes?");
-  const { user } = useAuth();
-  const scope = scopeFor(user?.email);
   // Only finished quizzes have results, and the comparison needs every answer.
-  const answers = useMemo(() => (getResults(scope) ? getAnswers(scope)?.answers : null), [scope]);
+  const answers = useMemo(() => (getResults(SCOPE) ? getAnswers(SCOPE)?.answers : null), []);
 
   if (!answers) {
     return (

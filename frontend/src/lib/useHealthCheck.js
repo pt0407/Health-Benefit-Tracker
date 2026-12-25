@@ -7,7 +7,7 @@ const checkHealth = createHealthChecker((profile) => matchBenefits(profile));
 
 const load = (scope) => {
   const result = getResults(scope)?.result;
-  return { scope, result, health: result?.health_pending ? "checking" : "idle" };
+  return { result, health: result?.health_pending ? "checking" : "idle" };
 };
 
 // Saved results for this person, upgraded in place when the health coverage check is done.
@@ -15,7 +15,6 @@ const load = (scope) => {
 export function useHealthCheck(scope) {
   const [state, setState] = useState(() => load(scope));
   const [attempt, setAttempt] = useState(0);
-  if (state.scope !== scope) setState(load(scope)); // signed in or out
 
   useEffect(() => {
     const profile = getResults(scope)?.result?.health_pending;
@@ -25,7 +24,7 @@ export function useHealthCheck(scope) {
       .then((full) => {
         if (cancelled || !isWaitingFor(getResults(scope)?.result, profile)) return;
         saveResults(scope, full);
-        setState({ scope, result: full, health: "done" });
+        setState({ result: full, health: "done" });
       })
       .catch(() => {
         if (!cancelled) setState((s) => ({ ...s, health: "error" }));

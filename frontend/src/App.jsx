@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { RequireAuth } from "./auth/AuthContext.jsx";
 import Layout from "./components/layout/Layout.jsx";
 import QuizWizard from "./components/Quiz/QuizWizard.jsx";
 import ErrorBoundary from "./components/shared/ErrorBoundary.jsx";
@@ -10,8 +9,6 @@ import Home from "./pages/Home.jsx";
 import Income from "./pages/Income.jsx";
 import Matches from "./pages/Matches.jsx";
 import NotFound from "./pages/NotFound.jsx";
-import SignIn from "./pages/SignIn.jsx";
-import SignUp from "./pages/SignUp.jsx";
 import Tracker from "./pages/Tracker.jsx";
 
 export default function App() {
@@ -27,9 +24,10 @@ export default function App() {
           <Route path="/documents" element={<Documents />} />
           <Route path="/apply" element={<Apply />} />
           <Route path="/ask" element={<Ask />} />
-          <Route path="/tracker" element={<RequireAuth><Tracker /></RequireAuth>} />
-          <Route path="/signin" element={<SignIn />} />
-          <Route path="/signup" element={<SignUp />} />
+          <Route path="/tracker" element={<Tracker />} />
+          {/* Civis has no accounts. Old sign in links go to the tracker, which is what they led to. */}
+          <Route path="/signin" element={<Navigate to="/tracker" replace />} />
+          <Route path="/signup" element={<Navigate to="/tracker" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>

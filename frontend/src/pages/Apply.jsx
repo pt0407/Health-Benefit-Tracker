@@ -2,7 +2,6 @@
 // The person reviews, signs and sends it. Nothing typed here is saved or uploaded.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext.jsx";
 import { Field, Money, Row, Section, Select, YesNo } from "../components/apply/fields.jsx";
 import FinishedForm from "../components/apply/FinishedForm.jsx";
 import PersonFields from "../components/apply/PersonFields.jsx";
@@ -10,7 +9,7 @@ import { Alert, Button, ErrorSummary, LinkButton } from "../components/ui/index.
 import { useDocumentFiles } from "../lib/documentFiles.js";
 import { blankJob, blankPerson, factsFromDocuments, findProblems, saveApplication, startingAnswers, useApplication } from "../lib/h1010/answers.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-import { getAnswers, getResults, scopeFor } from "../lib/userData.js";
+import { getAnswers, getResults, SCOPE } from "../lib/userData.js";
 
 const FORM_URL = "/forms/h1010-2026-10.pdf";
 const MAX_PEOPLE = 5;
@@ -23,10 +22,8 @@ const HOW_OFTEN = [["weekly", "Once a week"], ["biweekly", "Every 2 weeks"], ["t
 
 export default function Apply() {
   usePageTitle("Texas application");
-  const { user } = useAuth();
-  const scope = scopeFor(user?.email);
-  const quiz = getAnswers(scope)?.answers;
-  const result = getResults(scope)?.result;
+  const quiz = getAnswers(SCOPE)?.answers;
+  const result = getResults(SCOPE)?.result;
   if (!quiz || !result) {
     return (
       <Message title="Take the quiz first" text="Civis uses your quiz answers to start the application.">
@@ -41,7 +38,7 @@ export default function Apply() {
       </Message>
     );
   }
-  return <ApplicationForm key={scope} scope={scope} quiz={quiz} programIds={result.matched_programs.map((m) => m.program_id)} />;
+  return <ApplicationForm quiz={quiz} programIds={result.matched_programs.map((m) => m.program_id)} />;
 }
 
 function Message({ title, text, children }) {
@@ -54,10 +51,10 @@ function Message({ title, text, children }) {
   );
 }
 
-function ApplicationForm({ scope, quiz, programIds }) {
+function ApplicationForm({ quiz, programIds }) {
   const { name, files } = useDocumentFiles();
   const facts = factsFromDocuments(files);
-  const saved = useApplication(scope);
+  const saved = useApplication(SCOPE);
   const [starting] = useState(() => startingAnswers(quiz, programIds, { name, facts }));
   const app = saved ?? starting;
   const [problems, setProblems] = useState([]);
@@ -71,7 +68,7 @@ function ApplicationForm({ scope, quiz, programIds }) {
     run.current += 1; // a PDF still being made is for the old answers
     setStatus("idle");
     setDone(null);
-    saveApplication(scope, { ...app, ...patch });
+    saveApplication(SCOPE, { ...app, ...patch });
   };
   const inGroup = (group) => (k) => ({ id: `${group}-${k}`, value: app[group][k], set: (v) => change({ [group]: { ...app[group], [k]: v } }), error: errors[`${group}-${k}`] });
   const top = (k) => ({ id: k, value: app[k], set: (v) => change({ [k]: v }), error: errors[k] });

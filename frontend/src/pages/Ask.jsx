@@ -3,12 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { askCivis } from "../api/benefitsApi.js";
-import { useAuth } from "../auth/AuthContext.jsx";
 import Icon from "../components/shared/Icon.jsx";
 import { Alert, Button } from "../components/ui/index.jsx";
 import { toProfile } from "../lib/quizSchema.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-import { getAnswers, getResults, scopeFor } from "../lib/userData.js";
+import { getAnswers, getResults, SCOPE } from "../lib/userData.js";
 
 const MAX_CHARS = 500;
 const HISTORY_TURNS = 6;
@@ -61,10 +60,8 @@ function Answer({ turn }) {
 
 export default function Ask() {
   usePageTitle("Ask Civis");
-  const { user } = useAuth();
-  const scope = scopeFor(user?.email);
-  const answers = getAnswers(scope)?.answers;
-  const hasProfile = !!(answers && getResults(scope));
+  const answers = getAnswers(SCOPE)?.answers;
+  const hasProfile = !!(answers && getResults(SCOPE));
   const [usePersonal, setUsePersonal] = useState(hasProfile);
   const [turns, setTurns] = useState([]);
   const [draft, setDraft] = useState("");

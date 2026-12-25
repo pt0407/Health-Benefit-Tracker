@@ -1,8 +1,7 @@
 // One checklist for every matched program: each document appears once, with the programs it covers.
-// Ticks are saved in this browser, per user.
+// Ticks are saved in this browser.
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext.jsx";
 import DocumentItem from "../components/documents/DocumentItem.jsx";
 import DocumentUpload from "../components/documents/DocumentUpload.jsx";
 import Icon from "../components/shared/Icon.jsx";
@@ -14,19 +13,17 @@ import { buildChecklist, readyPrograms } from "../lib/documents.js";
 import { enrich } from "../lib/programMeta.js";
 import { useProgramCatalog } from "../lib/useProgramCatalog.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-import { getAnswers, getDocumentsReady, getResults, saveDocumentsReady, scopeFor } from "../lib/userData.js";
+import { getAnswers, getDocumentsReady, getResults, saveDocumentsReady, SCOPE } from "../lib/userData.js";
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default function Documents() {
   usePageTitle("Your documents");
-  const { user } = useAuth();
-  const scope = scopeFor(user?.email);
   const catalog = useProgramCatalog();
-  const result = useMemo(() => getResults(scope)?.result, [scope]);
-  const [have, setHave] = useState(() => getDocumentsReady(scope));
+  const result = useMemo(() => getResults(SCOPE)?.result, []);
+  const [have, setHave] = useState(() => getDocumentsReady(SCOPE));
   const { name } = useDocumentFiles();
-  const inTexas = getAnswers(scope)?.answers?.state === "TX";
+  const inTexas = getAnswers(SCOPE)?.answers?.state === "TX";
 
   const checklist = useMemo(
     () => buildChecklist((result?.matched_programs ?? []).map((m) => enrich(m, catalog.byId))),
@@ -51,9 +48,9 @@ export default function Documents() {
 
   function mark(id, value) {
     // Read the saved ticks again: a file check can finish after other boxes were ticked.
-    const next = { ...getDocumentsReady(scope), [id]: value };
+    const next = { ...getDocumentsReady(SCOPE), [id]: value };
     setHave(next);
-    saveDocumentsReady(scope, next);
+    saveDocumentsReady(SCOPE, next);
   }
 
   return (
