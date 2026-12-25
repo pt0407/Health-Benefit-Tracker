@@ -95,12 +95,12 @@ export default function Footer({ lang = "en" }) {
     >
       <div className="footer-dome absolute" />
       <div className="footer-night absolute inset-0" />
-      <div className="container-page relative grid grid-cols-[1fr_8.5rem] items-center gap-x-6 gap-y-10 py-14 sm:grid-cols-[1fr_14rem] lg:grid-cols-[1.7fr_0.8fr_1fr] lg:gap-x-10 lg:py-20">
+      <div className="container-page relative grid grid-cols-[1fr_8.5rem] items-center gap-x-6 gap-y-7 py-10 sm:grid-cols-[1fr_14rem] lg:grid-cols-[1.7fr_0.8fr_1fr] lg:gap-x-10 lg:py-14">
         <div className="relative z-10 col-span-2 lg:col-span-1">
           <h2 className="footer-title">
             {t.title.map((line, i) => <span key={line} style={{ "--i": i }}>{line} </span>)}
           </h2>
-          <div className="footer-item mt-8" style={{ "--i": 0 }}>
+          <div className="footer-item mt-6" style={{ "--i": 0 }}>
             <LinkButton to="/quiz" variant="light">{t.quiz}<Icon name="arrowRight" /></LinkButton>
           </div>
         </div>
@@ -108,7 +108,7 @@ export default function Footer({ lang = "en" }) {
           <ul>
             {t.links.map(([to, label], i) => (
               <li key={to} className="footer-item" style={{ "--i": i + 1 }}>
-                <Link to={to} className="inline-block py-2.5 text-white no-underline hover:text-white hover:underline">{label}</Link>
+                <Link to={to} className="inline-block py-2 text-white no-underline hover:text-white hover:underline">{label}</Link>
               </li>
             ))}
           </ul>
@@ -117,7 +117,7 @@ export default function Footer({ lang = "en" }) {
           <div className="footer-glow pointer-events-none absolute" />
           <BuildingMark />
         </div>
-        <div className="footer-item relative z-10 col-span-full grid gap-x-10 gap-y-3 border-t border-white/30 pt-6 text-[0.9375rem] lg:grid-cols-[1fr_1.7fr]" style={{ "--i": 6 }}>
+        <div className="footer-item relative z-10 col-span-full grid gap-x-10 gap-y-3 border-t border-white/30 pt-5 text-[0.9375rem] lg:grid-cols-[1fr_1.7fr]" style={{ "--i": 6 }}>
           {t.notes.map((note) => <p key={note}>{note}</p>)}
         </div>
       </div>

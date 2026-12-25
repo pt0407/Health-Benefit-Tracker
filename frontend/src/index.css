@@ -226,13 +226,13 @@
 }
 .footer-title {
   color: var(--color-canvas);
-  font-size: clamp(3rem, 13.5vw, 4.5rem);
+  font-size: clamp(2.75rem, 12.5vw, 4.25rem);
   font-weight: 400;
   line-height: 1;
   letter-spacing: var(--tracking-display);
 }
 .footer-title > span { display: block; }
-@media (min-width: 64rem) { .footer-title { font-size: clamp(4.5rem, 6.6vw, 6rem); } }
+@media (min-width: 64rem) { .footer-title { font-size: clamp(4.25rem, 6vw, 5.5rem); } }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="armed"] :is(.footer-night, .footer-glow, .footer-title > span, .footer-item, .footer-mark) { opacity: 0; }
