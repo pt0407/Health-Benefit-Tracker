@@ -11,9 +11,10 @@ import { Alert, Button, LinkButton } from "../components/ui/index.jsx";
 import { BUCKETS, CATEGORY_LABELS, enrich, levelMatches } from "../lib/programMeta.js";
 import { summarizeAnswers, toProfile } from "../lib/quizSchema.js";
 import { exportWorksheetPdf } from "../api/benefitsApi.js";
+import { useHealthCheck } from "../lib/useHealthCheck.js";
 import { useProgramCatalog } from "../lib/useProgramCatalog.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-import { addTrackerEntry, getAnswers, getResults, getTracker, scopeFor, setPendingApply } from "../lib/userData.js";
+import { addTrackerEntry, getAnswers, getTracker, scopeFor, setPendingApply } from "../lib/userData.js";
 
 const usd = (v) => `$${Math.round(v).toLocaleString()}`;
 const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
@@ -57,9 +58,8 @@ export default function Matches() {
     setTracked(user ? getTracker(user.email).map((e) => e.id) : []);
   }, [user, flash]);
 
-  const saved = useMemo(() => getResults(scope), [scope]);
+  const { result, health, retryHealth } = useHealthCheck(scope);
   const answers = useMemo(() => getAnswers(scope)?.answers, [scope]);
-  const result = saved?.result;
 
   const programs = useMemo(
     () => (result ? result.matched_programs.map((m) => enrich(m, catalog.byId)) : []),
@@ -211,6 +211,22 @@ export default function Matches() {
             <p className="mt-2 text-sm">Your answers are no longer saved in this browser. Take the quiz again to update them.</p>
           )}
         </div>
+
+        {health !== "idle" && (
+          <Alert
+            variant={health === "error" ? "warning" : "info"} className="mt-6"
+            title={{ checking: "Still checking your health coverage", done: "Your results are up to date", error: "We couldn't finish checking your health coverage" }[health]}
+          >
+            {health === "checking" && <p>This can take up to a minute. Your matches so far are ready below, and we'll add anything new here.</p>}
+            {health === "done" && <p>The health coverage check is done. Anything it added is in the list below.</p>}
+            {health === "error" && (
+              <>
+                <p>Your other matches are ready below.</p>
+                <Button variant="secondary" className="mt-3" onClick={retryHealth}>Check health coverage again</Button>
+              </>
+            )}
+          </Alert>
+        )}
 
         {result.warnings?.length > 0 && (
           <Alert variant="warning" title="Worth knowing" className="mt-6">

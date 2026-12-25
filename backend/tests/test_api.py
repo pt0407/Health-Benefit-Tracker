@@ -1,9 +1,14 @@
 from fastapi.testclient import TestClient
 
 from main import app
-from routers.benefits import load_programs
+from models.match_result import MatchResponse
+from routers.benefits import get_matcher, load_programs
 
 client = TestClient(app)
+
+EMPTY_MATCH = MatchResponse(matched_programs=[], total_estimated_annual_value=0,
+                            total_estimated_monthly_value=0, program_count=0,
+                            generated_at="2026-12-25T00:00:00Z")
 
 SAMPLE_PROFILE = {
     "state": "TX",
@@ -31,6 +36,23 @@ def test_match_returns_contract_shape():
     body = res.json()
     assert body["program_count"] == len(body["matched_programs"])
     assert {"total_estimated_annual_value", "warnings", "generated_at"} <= body.keys()
+
+
+def test_match_health_false_skips_only_the_insurance_agent():
+    calls = []
+
+    class Matcher:
+        def match(self, profile, include_insurance=True):
+            calls.append(include_insurance)
+            return EMPTY_MATCH
+
+    app.dependency_overrides[get_matcher] = Matcher
+    try:
+        for url in ("/api/match", "/api/match?health=false"):
+            assert client.post(url, json=SAMPLE_PROFILE).status_code == 200
+    finally:
+        del app.dependency_overrides[get_matcher]
+    assert calls == [True, False]
 
 
 def test_match_rejects_invalid_profile():

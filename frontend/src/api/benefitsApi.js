@@ -7,8 +7,10 @@ import axios from "axios";
 const DEFAULT_API_URL = import.meta.env.PROD ? "https://civis-api.onrender.com/api" : "/api";
 const api = axios.create({ baseURL: import.meta.env.VITE_CIVIS_API_URL || DEFAULT_API_URL });
 
-export async function matchBenefits(profile) {
-  const { data } = await api.post("/match", profile);
+// health: false skips the AI health coverage check, so it answers in about a second
+// instead of most of a minute.
+export async function matchBenefits(profile, { health = true } = {}) {
+  const { data } = await api.post("/match", profile, health ? undefined : { params: { health: false } });
   return data;
 }
 

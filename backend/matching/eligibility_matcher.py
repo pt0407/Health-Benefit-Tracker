@@ -135,7 +135,8 @@ class EligibilityMatcher:
         self.insurance_agent = insurance_agent
         self.programs = programs if programs is not None else load_programs()
 
-    def match(self, profile: UserProfile) -> MatchResponse:
+    def match(self, profile: UserProfile, include_insurance: bool = True) -> MatchResponse:
+        """include_insurance=False skips the insurance agent, which takes most of a minute."""
         fpl = fpl_for_household(profile.household_size, profile.state)
         pct_fpl = profile.annual_income / fpl * 100 if fpl else 0.0
 
@@ -156,7 +157,8 @@ class EligibilityMatcher:
             if warning:
                 warnings.append(warning)
 
-        insurance_warnings, insurance_matches = self._run_insurance_agent(profile)
+        insurance_warnings, insurance_matches = (
+            self._run_insurance_agent(profile) if include_insurance else ([], []))
         warnings.extend(insurance_warnings)
         matched_ids = {m.program_id for m in matches if m.program_id}
         matched_names = {m.program.lower() for m in matches}

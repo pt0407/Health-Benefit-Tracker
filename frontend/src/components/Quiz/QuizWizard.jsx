@@ -11,7 +11,9 @@ import {
   formatIncome, normalizeAnswers, toProfile,
 } from "../../lib/quizSchema.js";
 import { clearAnswers, getAnswers, saveAnswers, saveResults, scopeFor } from "../../lib/userData.js";
+import { withHealthPending } from "../../lib/healthCheck.js";
 import { usePageTitle } from "../../lib/usePageTitle.js";
+import { preloadProgramCatalog } from "../../lib/useProgramCatalog.js";
 import Icon from "../shared/Icon.jsx";
 import LoadingScreen from "../ui/LoadingScreen.jsx";
 import { Alert, Button } from "../ui/index.jsx";
@@ -110,6 +112,8 @@ export default function QuizWizard() {
   useEffect(() => {
     if (dirty.current) saveAnswers(scope, form, { complete: false });
   }, [form, scope]);
+
+  useEffect(preloadProgramCatalog, []);
 
   // Move focus to each new question so screen readers announce it.
   useEffect(() => {
@@ -280,7 +284,9 @@ export default function QuizWizard() {
     setSubmitting(true);
     setError(null);
     try {
-      const result = await matchBenefits(toProfile(form));
+      // Rules-only matches come back at once; Matches adds the slow health coverage check.
+      const profile = toProfile(form);
+      const result = withHealthPending(await matchBenefits(profile, { health: false }), profile);
       saveAnswers(scope, form, { complete: true });
       saveResults(scope, result);
       navigate("/matches");
