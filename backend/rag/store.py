@@ -10,11 +10,11 @@ from typing import Optional, Sequence
 
 import chromadb
 from chromadb.config import Settings
-from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 
 from config import CHROMA_DIR, PROGRAMS_DIR
 from models.program import Program
 from rag.chunker import chunk_programs
+from rag.embedder import SharedEmbeddingFunction
 
 COLLECTION_NAME = "benefit_programs"
 _BATCH = 100
@@ -44,7 +44,7 @@ class ChunkStore:
                  collection_name: str = COLLECTION_NAME) -> None:
         self.persist_dir = Path(persist_dir) if persist_dir else CHROMA_DIR
         self.collection_name = collection_name
-        self._embedding_function = embedding_function or DefaultEmbeddingFunction()
+        self._embedding_function = embedding_function or SharedEmbeddingFunction()
         self._client = None
 
     def _get_client(self, create: bool):
@@ -75,7 +75,9 @@ class ChunkStore:
             metadata={"hnsw:space": "cosine"})
         for start in range(0, len(chunks), _BATCH):
             batch = chunks[start:start + _BATCH]
-            collection.add(ids=[c.id for c in batch], documents=[c.text for c in batch],
+            texts = [c.text for c in batch]
+            collection.add(ids=[c.id for c in batch], documents=texts,
+                           embeddings=self._embedding_function(texts),
                            metadatas=[c.metadata for c in batch])
         return len(chunks)
 
@@ -101,7 +103,8 @@ class ChunkStore:
         total = collection.count() if collection is not None else 0
         if not total:
             return [[] for _ in texts]
-        result = collection.query(query_texts=list(texts), n_results=min(n_results, total),
+        # Embed here: given text, ChromaDB would load its own copy of the default model per call.
+        result = collection.query(query_embeddings=self._embedding_function(list(texts)), n_results=min(n_results, total),
                                   where=where, include=["documents", "metadatas", "distances"])
         return [
             [{"id": i, "text": t, "metadata": m, "distance": d}
