@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
-import IncomeWhatIf from "../components/matches/IncomeWhatIf.jsx";
 import MatchGroup from "../components/matches/MatchGroup.jsx";
 import MatchRow from "../components/matches/MatchRow.jsx";
 import Icon from "../components/shared/Icon.jsx";
@@ -176,7 +175,7 @@ export default function Matches() {
             {strong > 0 && <p className="mt-3 font-semibold">{plural(strong, "strong match", "strong matches")}</p>}
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
               <li><Link to="/documents">One document checklist for all of them</Link></li>
-              {answers && <li><a href="#what-if">What if your income changes?</a></li>}
+              {answers && <li><Link to="/income">What if your income changes?</Link></li>}
               <li><Link to="/ask">Ask Civis a question</Link></li>
               {answers && (
                 <li>
@@ -361,8 +360,6 @@ export default function Matches() {
           </section>
         </div>
       )}
-
-      {answers && <div id="what-if" className="scroll-mt-4"><IncomeWhatIf profile={toProfile(answers)} /></div>}
     </div>
   );
 }
