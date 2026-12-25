@@ -364,6 +364,10 @@ class EligibilityMatcher:
         if limit is None or abs(pct_fpl - limit) > NEAR_THRESHOLD_PCT:
             return None
         limit_usd = round(fpl * limit / 100)
+        if program.eligibility.citizenship_required and profile.citizenship != "citizen":
+            # Don't say they could lose a program they may not be able to get.
+            return (f"You're near the {program.name} income limit, about ${limit_usd:,}/year. "
+                    "Whether you can get it also depends on immigration status.")
         return (f"You're near the {program.name} income limit. If your household "
                 f"income rises above about ${limit_usd:,}/year, you may lose eligibility.")
 
