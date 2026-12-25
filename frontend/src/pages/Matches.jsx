@@ -4,38 +4,32 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import IncomeWhatIf from "../components/matches/IncomeWhatIf.jsx";
-import MatchCard from "../components/matches/MatchCard.jsx";
+import MatchGroup from "../components/matches/MatchGroup.jsx";
+import MatchRow from "../components/matches/MatchRow.jsx";
 import Icon from "../components/shared/Icon.jsx";
 import LoadingScreen from "../components/ui/LoadingScreen.jsx";
 import { Alert, Button, LinkButton } from "../components/ui/index.jsx";
+import { groupByCategory, sortPrograms, topPicks } from "../lib/groupMatches.js";
 import { BUCKETS, CATEGORY_LABELS, enrich, levelMatches } from "../lib/programMeta.js";
 import { summarizeAnswers, toProfile } from "../lib/quizSchema.js";
 import { exportWorksheetPdf } from "../api/benefitsApi.js";
 import { useHealthCheck } from "../lib/useHealthCheck.js";
 import { useProgramCatalog } from "../lib/useProgramCatalog.js";
 import { usePageTitle } from "../lib/usePageTitle.js";
-import { addTrackerEntry, getAnswers, getTracker, scopeFor, setPendingApply } from "../lib/userData.js";
+import { addTrackerEntry, entryKeyFor, getAnswers, getTracker, scopeFor, setPendingApply } from "../lib/userData.js";
 
 const usd = (v) => `$${Math.round(v).toLocaleString()}`;
 const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
-const RANK = { high: 0, medium: 1, low: 2 };
+// With this few matches the groups start open: there is little to scroll past.
+const FEW = 8;
 
 const SORTS = [
+  { value: "group", label: "Type of help" },
   { value: "value-desc", label: "Estimated value, highest first" },
   { value: "value-asc", label: "Estimated value, lowest first" },
   { value: "strength", label: "Match strength" },
   { value: "name", label: "Program name, A to Z" },
 ];
-
-// Health coverage has no dollar value, so it always sorts after valued programs.
-function sortPrograms(list, sort) {
-  const v = (p) => p.monthly_value_usd || 0;
-  const copy = [...list];
-  if (sort === "name") return copy.sort((a, b) => a.program.localeCompare(b.program));
-  if (sort === "strength") return copy.sort((a, b) => RANK[a.confidence] - RANK[b.confidence] || v(b) - v(a));
-  if (sort === "value-asc") return copy.sort((a, b) => (v(a) > 0 ? 0 : 1) - (v(b) > 0 ? 0 : 1) || v(a) - v(b));
-  return copy.sort((a, b) => v(b) - v(a));
-}
 
 const toggle = (list, value) => (list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
 
@@ -66,15 +60,16 @@ export default function Matches() {
     [result, catalog.byId],
   );
 
-  const sort = params.get("sort") || "value-desc";
+  const sort = params.get("sort") || "group";
   const cats = (params.get("cat") || "").split(",").filter(Boolean);
   const level = params.get("level") || "all";
   const times = (params.get("time") || "").split(",").filter(Boolean);
   const setParam = (key, value) =>
     setParams((p) => {
       const n = new URLSearchParams(p);
-      if (!value || value === "all" || (key === "sort" && value === "value-desc")) n.delete(key);
+      if (!value || value === "all" || (key === "sort" && value === "group")) n.delete(key);
       else n.set(key, value);
+      if (key !== "open") n.delete("open"); // new filters start from their own open groups
       return n;
     }, { replace: true });
   const activeFilters = cats.length + times.length + (level !== "all" ? 1 : 0);
@@ -92,6 +87,18 @@ export default function Matches() {
       ),
     [programs, params], // eslint-disable-line react-hooks/exhaustive-deps
   );
+
+  // Grouped view: short lists and filtered lists start open, long ones start closed.
+  // Which groups are open is kept in the URL too, with "none" for all closed.
+  const grouped = sort === "group";
+  const groups = groupByCategory(visible, { keepHealth: health === "checking" && !activeFilters });
+  const picks = grouped && !activeFilters && programs.length > FEW ? topPicks(programs) : [];
+  const allGroups = groups.map((g) => g.category);
+  const startOpen = activeFilters > 0 || groups.length === 1 || programs.filter((p) => p.category !== "health").length <= FEW;
+  const openParam = params.get("open");
+  const openGroups = openParam ? openParam.split(",") : startOpen ? allGroups : [];
+  const allOpen = allGroups.every((c) => openGroups.includes(c));
+  const setOpenGroups = (list) => setParam("open", list.join(",") || "none");
 
   if (!result) {
     return (
@@ -124,6 +131,9 @@ export default function Matches() {
   const bucketCounts = programs.reduce((acc, p) => ({ ...acc, [p.bucket]: (acc[p.bucket] || 0) + 1 }), {});
   const inTexas = !answers || answers.state === "TX"; // state programs only exist for Texas
   const message = flash || added;
+  const row = (p, headingLevel) => (
+    <MatchRow key={p.program_id || p.program} program={p} headingLevel={headingLevel} inTracker={tracked.includes(entryKeyFor(p))} onApply={onApply} />
+  );
 
   async function downloadPdf() {
     if (!result || !answers) return;
@@ -164,11 +174,20 @@ export default function Matches() {
               )}
             </p>
             {strong > 0 && <p className="mt-3 font-semibold">{plural(strong, "strong match", "strong matches")}</p>}
-            <p className="mt-3">
-              See the <Link to="/documents">one document checklist</Link> that covers all of them.
-            </p>
-            <p className="mt-3">Have a question about a program? <Link to="/ask">Ask Civis</Link></p>
-            <details className="mt-5 max-w-[70ch]">
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              <li><Link to="/documents">One document checklist for all of them</Link></li>
+              {answers && <li><a href="#what-if">What if your income changes?</a></li>}
+              <li><Link to="/ask">Ask Civis a question</Link></li>
+              {answers && (
+                <li>
+                  <button type="button" className="text-primary underline underline-offset-[0.18em]" onClick={downloadPdf} disabled={exporting}>
+                    {exporting ? "Preparing your worksheet…" : "Download worksheet (PDF)"}
+                  </button>
+                </li>
+              )}
+            </ul>
+            {exportError && <p role="alert" className="mt-2 text-sm text-red-700">{exportError}</p>}
+            <details className="mt-3 max-w-[70ch]">
               <summary className="font-semibold text-primary underline">What these estimates mean</summary>
               <div className="mt-3 space-y-3 border-l-4 border-border pl-4">
                 {hasValues && (
@@ -196,29 +215,29 @@ export default function Matches() {
           </p>
         )}
 
-        <div className="mt-6 rounded-lg border border-border border-l-8 border-l-accent bg-surface-alt p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg">Based on your answers</h2>
-            <Link to="/quiz" className="font-semibold">Edit your answers</Link>
-          </div>
+        <div className="mt-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-lg bg-surface-alt px-4 py-3">
           {answers ? (
-            <dl className="mt-2 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
-              {summarizeAnswers(answers).map((r) => (
-                <div key={r.label} className="flex gap-2"><dt className="font-semibold">{r.label}:</dt><dd>{r.value}</dd></div>
-              ))}
-            </dl>
+            <details className="min-w-0 flex-1">
+              <summary className="font-semibold">Based on your answers</summary>
+              <dl className="mt-2 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                {summarizeAnswers(answers).map((r) => (
+                  <div key={r.label} className="flex gap-2"><dt className="font-semibold">{r.label}:</dt><dd>{r.value}</dd></div>
+                ))}
+              </dl>
+            </details>
           ) : (
-            <p className="mt-2 text-sm">Your answers are no longer saved in this browser. Take the quiz again to update them.</p>
+            <p className="text-sm">Your answers are no longer saved in this browser. Take the quiz again to update them.</p>
           )}
+          <Link to="/quiz" className="font-semibold">Edit<span className="sr-only"> your answers</span></Link>
         </div>
 
         {health !== "idle" && (
           <Alert
-            variant={health === "error" ? "warning" : "info"} className="mt-6"
-            title={{ checking: "Still checking your health coverage", done: "Your results are up to date", error: "We couldn't finish checking your health coverage" }[health]}
+            variant={health === "error" ? "warning" : "info"} className="mt-4"
+            title={{ checking: "Still checking health coverage", done: "Health coverage check done", error: "We couldn't finish checking your health coverage" }[health]}
           >
-            {health === "checking" && <p>This can take up to a minute. Your matches so far are ready below, and we'll add anything new here.</p>}
-            {health === "done" && <p>The health coverage check is done. Anything it added is in the list below.</p>}
+            {health === "checking" && <p>This can take up to a minute. New matches will go under Health coverage.</p>}
+            {health === "done" && <p>Your results are up to date. New matches, if any, are under Health coverage.</p>}
             {health === "error" && (
               <>
                 <p>Your other matches are ready below.</p>
@@ -235,10 +254,8 @@ export default function Matches() {
         )}
       </section>
 
-      {answers && <IncomeWhatIf profile={toProfile(answers)} />}
-
       {count > 0 && (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[17rem_1fr]">
+        <div className="mt-8 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)]">
           <div>
             <Button variant="secondary" className="w-full lg:hidden" aria-expanded={filtersOpen} aria-controls="filters" onClick={() => setFiltersOpen((o) => !o)}>
               <Icon name="filter" className="h-4 w-4" />
@@ -289,15 +306,7 @@ export default function Matches() {
 
           <section aria-label="Matched programs">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p role="status" className="font-semibold">Showing {visible.length} of {programs.length} programs</p>
-                {answers && (
-                  <Button variant="secondary" className="mt-3" onClick={downloadPdf} disabled={exporting}>
-                    {exporting ? "Preparing your worksheet…" : "Download worksheet (PDF)"}
-                  </Button>
-                )}
-                {exportError && <p role="alert" className="mt-2 text-sm text-red-700">{exportError}</p>}
-              </div>
+              <p role="status" className="font-semibold">Showing {visible.length} of {programs.length} programs</p>
               <div>
                 <label htmlFor="sort" className="block font-semibold">Sort by</label>
                 <select id="sort" className="input mt-1 min-w-64" value={sort} onChange={(e) => setParam("sort", e.target.value)}>
@@ -305,13 +314,42 @@ export default function Matches() {
                 </select>
               </div>
             </div>
-            {visible.length ? (
-              <ul className="mt-5 space-y-5">
-                {visible.map((p) => (
-                  <MatchCard key={p.program_id || p.program} program={p} inTracker={tracked.includes(p.program_id || p.program.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))} onApply={onApply} />
-                ))}
+            {picks.length > 0 && (
+              <section aria-labelledby="picks-title" className="mt-6">
+                <h2 id="picks-title" className="text-xl">Start with these {picks.length}</h2>
+                <p className="mt-1 text-muted">Your strongest matches with the highest estimated value.</p>
+                <ul className="mt-3 divide-y divide-divider overflow-hidden rounded-lg border-2 border-primary-light bg-white">
+                  {picks.map((p) => row(p, "h3"))}
+                </ul>
+              </section>
+            )}
+            {grouped && groups.length > 0 && (
+              <section aria-labelledby="groups-title" className="mt-8">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <h2 id="groups-title" className="text-xl">{activeFilters ? "Matches" : `All ${programs.length}`} by type of help</h2>
+                  <button type="button" className="min-h-11 text-primary underline" onClick={() => setOpenGroups(allOpen ? [] : allGroups)}>
+                    {allOpen ? "Close all" : "Open all"}
+                  </button>
+                </div>
+                <ul className="mt-2 space-y-3">
+                  {groups.map((g) => (
+                    <MatchGroup
+                      key={g.category} group={g} open={openGroups.includes(g.category)}
+                      checking={g.category === "health" && health === "checking"}
+                      onToggle={() => setOpenGroups(toggle(openGroups, g.category))}
+                    >
+                      {g.programs.map((p) => row(p, "h4"))}
+                    </MatchGroup>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {!grouped && visible.length > 0 && (
+              <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-lg border-2 border-primary-light bg-white">
+                {visible.map((p) => row(p, "h2"))}
               </ul>
-            ) : (
+            )}
+            {!visible.length && (
               <div className="mt-5 rounded-lg border-2 border-border p-6">
                 <h2 className="text-xl">No programs match these filters</h2>
                 <Button variant="secondary" className="mt-4" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>
@@ -320,6 +358,8 @@ export default function Matches() {
           </section>
         </div>
       )}
+
+      {answers && <div id="what-if" className="scroll-mt-4"><IncomeWhatIf profile={toProfile(answers)} /></div>}
     </div>
   );
 }
