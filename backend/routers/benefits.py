@@ -53,9 +53,11 @@ def get_matcher() -> EligibilityMatcher:
 
 
 @router.post("/match", response_model=MatchResponse)
-def match(profile: UserProfile,
+def match(profile: UserProfile, health: bool = True,
           matcher: EligibilityMatcher = Depends(get_matcher)) -> MatchResponse:
-    return matcher.match(profile)
+    """health=false returns the rules-only matches at once, without the slow AI health
+    coverage check. The site shows those first, then asks again for the full result."""
+    return matcher.match(profile, include_insurance=health)
 
 
 @router.post("/income-scenarios", response_model=IncomeScenariosResponse)

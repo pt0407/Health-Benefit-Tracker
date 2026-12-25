@@ -167,6 +167,20 @@ def test_insurance_agent_results_merge_and_dedupe():
     assert "near a threshold" in result.warnings
 
 
+def test_match_can_skip_the_insurance_agent():
+    class UnexpectedAgent:
+        def run(self, profile, rag_context):
+            raise AssertionError("the quick match must not wait for the agent")
+
+    _, matcher = make_matcher()
+    without_agent = matcher.match(UserProfile(**FAMILY))
+    matcher.insurance_agent = UnexpectedAgent()
+    matcher._run_insurance_agent = UnexpectedAgent().run
+    quick = matcher.match(UserProfile(**FAMILY), include_insurance=False)
+    assert [m.program for m in quick.matched_programs] == [m.program for m in without_agent.matched_programs]
+    assert quick.warnings == without_agent.warnings
+
+
 def test_broken_agent_degrades_silently():
     class BrokenAgent:
         def run(self, profile, rag_context):
