@@ -8,7 +8,6 @@ export default function PersonFields({ index, person, set, onRemove, errors }) {
   const id = (k) => `p${index}-${k}`;
   const bind = (k) => ({ id: id(k), value: person[k], set: (v) => set({ ...person, [k]: v }), error: errors[id(k)] });
   const me = index === 0;
-  const who = me ? "you" : "this person";
   return (
     <fieldset className="space-y-5 rounded-2xl border border-divider p-5 sm:p-6">
       <legend className="px-2 text-lg font-semibold">{me ? "You" : `Person ${index + 1}`}{person.quizAge != null && `, age ${person.quizAge} in the quiz`}</legend>
@@ -23,7 +22,7 @@ export default function PersonFields({ index, person, set, onRemove, errors }) {
         <Select label="Marital status" options={MARITAL} {...bind("marital")} />
       </Row>
       <fieldset>
-        <legend className="font-semibold">What is {who} applying for?</legend>
+        <legend className="font-semibold">What {me ? "are you" : "is this person"} applying for?</legend>
         <div className="mt-1 grid gap-x-5 gap-y-3 sm:grid-cols-2">
           <label className="flex min-h-11 items-center gap-2 sm:self-end">
             <input id={id("snap")} type="checkbox" className="h-5 w-5" checked={person.snap} onChange={(e) => set({ ...person, snap: e.target.checked })} />
