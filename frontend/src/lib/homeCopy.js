@@ -56,14 +56,15 @@ export const PROGRAM_COUNT = COVERAGE.reduce((n, c) => n + c.programs.length, 0)
 
 const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-// A query that names a type of help keeps the whole group; otherwise only the programs
-// whose name matches are kept.
+// A query that names a type of help keeps the whole group. Otherwise only the programs whose
+// name matches are kept, or the whole group if just its extra search terms match.
 export function searchCoverage(query) {
   const q = fold(query).trim();
   if (!q) return COVERAGE;
   const words = q.split(/\s+/);
   const has = (text) => words.every((w) => fold(text).split(/[^a-z0-9-]+/).some((t) => t.startsWith(w)));
   return COVERAGE.flatMap((c) => {
+    if (has(c.en) || has(c.es)) return [c];
     const programs = c.programs.filter(has);
     if (programs.length) return [{ ...c, programs }];
     return has(`${c.en} ${c.es} ${c.words}`) ? [c] : [];
@@ -90,6 +91,7 @@ export const COPY = {
     none: (q) => `Nothing for “${q}” yet`,
     noneHelp: "Civis doesn't check every kind of help. For housing, rent and anything else, call 2-1-1 Texas.",
     clear: "Show all programs",
+    count: (n) => `${n} ${n === 1 ? "program" : "programs"}`,
     how: "How it works",
     steps: [
       ["Answer 10 questions", "Household, income, ages and a few yes or no questions."],
@@ -123,6 +125,7 @@ export const COPY = {
     none: (q) => `Todavía no hay nada para “${q}”`,
     noneHelp: "Civis no revisa todos los tipos de ayuda. Para vivienda, renta y lo demás, llama al 2-1-1 Texas.",
     clear: "Ver todos los programas",
+    count: (n) => `${n} ${n === 1 ? "programa" : "programas"}`,
     how: "Cómo funciona",
     steps: [
       ["Responde 10 preguntas", "Tu hogar, ingresos, edades y algunas preguntas de sí o no. Por ahora están en inglés."],

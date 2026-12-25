@@ -1,5 +1,6 @@
 import { Fragment, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import ProgramStack from "../components/home/ProgramStack.jsx";
 import Icon from "../components/shared/Icon.jsx";
 import Reveal from "../components/shared/Reveal.jsx";
 import { Button, LinkButton } from "../components/ui/index.jsx";
@@ -111,29 +112,21 @@ export default function Home() {
         </div>
       </Reveal>
 
-      <section className="container-page scroll-mt-4 py-20 outline-none" aria-labelledby="checks-title" ref={checksRef} tabIndex={-1}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="checks-title" role="status">
-            {!query ? t.checks : found ? t.results(found, query) : t.none(query)}
-          </h2>
-          {query && <Button variant="secondary" onClick={() => { setDraft(""); setQuery(""); }}>{t.clear}</Button>}
-        </div>
-        {found ? (
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
-            {groups.map((g, i) => (
-              <Reveal as="li" key={g.id} id={`check-${g.id}`} style={step((i % 2) * 2)} className="rise icon-draw rounded-lg bg-primary-light p-6">
-                <h3 className="flex items-center gap-3">
-                  <Icon name={g.icon} className="h-6 w-6" />
-                  {g[lang]}
-                </h3>
-                <p className="mt-3" lang="en">{g.programs.join(", ")}</p>
-              </Reveal>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-4 max-w-[60ch] text-lg">{t.noneHelp}</p>
-        )}
-      </section>
+      <div className="overflow-x-clip">
+        <section className="container-page scroll-mt-4 py-20 outline-none" aria-labelledby="checks-title" ref={checksRef} tabIndex={-1}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 id="checks-title" role="status">
+              {!query ? t.checks : found ? t.results(found, query) : t.none(query)}
+            </h2>
+            {query && <Button variant="secondary" onClick={() => { setDraft(""); setQuery(""); }}>{t.clear}</Button>}
+          </div>
+          {found ? (
+            <ProgramStack key={query} groups={groups} lang={lang} t={t} />
+          ) : (
+            <p className="mt-4 max-w-[60ch] text-lg">{t.noneHelp}</p>
+          )}
+        </section>
+      </div>
 
       <section className="container-page pb-20" aria-labelledby="how-title">
         <h2 id="how-title">{t.how}</h2>
