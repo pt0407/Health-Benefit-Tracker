@@ -1,7 +1,11 @@
 import axios from "axios";
 
 // Request/response shapes are defined in backend/models/ (shared contract).
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "/api" });
+// The deployed backend. The old VITE_API_URL setting is deliberately not read:
+// Vercel still holds the previous server's address there. To point a build
+// somewhere else, set VITE_CIVIS_API_URL. Local dev uses the Vite proxy.
+const DEFAULT_API_URL = import.meta.env.PROD ? "https://civis-api.onrender.com/api" : "/api";
+const api = axios.create({ baseURL: import.meta.env.VITE_CIVIS_API_URL || DEFAULT_API_URL });
 
 export async function matchBenefits(profile) {
   const { data } = await api.post("/match", profile);
