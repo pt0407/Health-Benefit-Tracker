@@ -136,6 +136,27 @@ def test_near_threshold_warning():
     assert any("income limit" in w for w in result.warnings)
 
 
+def test_near_threshold_warning_depends_on_immigration_status():
+    # About 3% FPL: near the low limits of TANF and Medicaid for Parents and Caretakers.
+    def warnings(citizenship):
+        profile, matcher = make_matcher(annual_income=1000, citizenship=citizenship)
+        return [w for w in matcher.match(profile).warnings if "TANF" in w or "Caretakers" in w]
+
+    assert len(warnings("citizen")) == 2
+    assert all("lose eligibility" in w and "immigration" not in w for w in warnings("citizen"))
+    for citizenship in ("not_citizen", "prefer_not_to_say"):
+        assert len(warnings(citizenship)) == 2
+        assert all("lose" not in w and "immigration status" in w for w in warnings(citizenship))
+
+
+def test_near_threshold_warning_without_a_citizenship_rule_is_the_same_for_everyone():
+    # Household of 1 at ~179% FPL: near WIC (185), which has no citizenship rule.
+    profile, matcher = make_matcher(household_size=1, annual_income=28500, citizenship="not_citizen",
+                                    has_children=False, children_ages=[], is_pregnant=True)
+    wic = [w for w in matcher.match(profile).warnings if "WIC" in w]
+    assert len(wic) == 1 and "lose eligibility" in wic[0]
+
+
 def test_next_steps_built_from_record_fields():
     _, matcher = make_matcher()
     result = matcher.match(UserProfile(**FAMILY))
