@@ -34,7 +34,7 @@ export default function Home() {
         <img src="/hero-hills.webp" alt="" width="2048" height="587" fetchPriority="high" className="hero-photo pointer-events-none absolute inset-x-0 w-full" />
         <div className="hero-ground absolute inset-x-0 bottom-0" />
         <div className="hero-night absolute inset-0" />
-        <div className="relative grid h-full lg:grid-cols-[70.2%_1fr]">
+        <div className="relative grid h-full grid-cols-1 lg:grid-cols-[70.2%_1fr]">
           <div className="flex flex-col items-center px-4 pt-32 sm:px-8 lg:pt-[max(6.5rem,17svh)]">
             <h1 className="hero-title text-center">
               {t.title.split(" ").map((word, i) => (
