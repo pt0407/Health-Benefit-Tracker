@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { MARK_PARTS } from "../brand/CivisLogo.jsx";
 import Icon from "../shared/Icon.jsx";
 import { LinkButton } from "../ui/index.jsx";
+import { useEntrance } from "../../lib/useEntrance.js";
 
 // Spanish shows only on the translated landing page.
 const COPY = {
@@ -28,28 +29,6 @@ const COPY = {
   },
 };
 
-// Plays the entrance once, when the footer is reached. With reduced motion, or in a
-// browser without IntersectionObserver, the footer is simply there.
-function useEntrance(ref) {
-  const [motion, setMotion] = useState();
-  useEffect(() => {
-    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setMotion("armed");
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setMotion("play");
-        observer.disconnect();
-      },
-      // Measured from the window, not the footer, so it still plays when zoomed in.
-      { rootMargin: "0px 0px -25% 0px" },
-    );
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [ref]);
-  return [motion, () => setMotion((m) => m && "play")];
-}
-
 function BuildingMark() {
   let column = 0;
   return (
@@ -73,12 +52,12 @@ function BuildingMark() {
 
 export default function Footer({ lang = "en" }) {
   const ref = useRef(null);
-  const [motion, play] = useEntrance(ref);
+  const [motion, play] = useEntrance(ref, "footer", "25%");
   const t = COPY[lang];
 
   // With a mouse, the glow leans a little toward the pointer.
   function lean(e) {
-    if (e.pointerType !== "mouse" || !motion) return;
+    if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = ref.current.getBoundingClientRect();
     ref.current.style.setProperty("--glow-x", `${((e.clientX - box.left) / box.width - 0.75) * 9}rem`);
     ref.current.style.setProperty("--glow-y", `${((e.clientY - box.top) / box.height - 0.5) * 9}rem`);
