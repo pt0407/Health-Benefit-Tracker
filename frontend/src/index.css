@@ -204,7 +204,59 @@
   .hero-title:lang(es) { max-width: none; }
 }
 
-/* The one authored motion: a short fade when a quiz question changes. */
+/* Footer: a night sky with a dawn glow behind the Civis mark. It is complete without any
+   motion. Footer.jsx sets data-motion only when animation is allowed: "armed" hides the
+   parts before the footer is reached, "play" runs the sunrise once (about 2 seconds). */
+.footer-night { background: linear-gradient(to bottom, #0a1b2c, var(--color-primary) 85%); }
+.footer-glow {
+  left: 50%;
+  top: 50%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: calc(-50% + var(--glow-x, 0px)) calc(-50% + var(--glow-y, 0px));
+  transition: translate 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: radial-gradient(closest-side, rgb(112 164 219 / 0.95), rgb(70 128 188 / 0.7) 28%, rgb(70 128 188 / 0.25) 60%, transparent);
+}
+/* The dome is a soft-edged ellipse centred on the bottom edge. Only its scale changes. */
+.footer-dome {
+  display: none;
+  inset: auto -50% -150%;
+  height: 300%;
+  background: radial-gradient(closest-side, #0a1b2c 60%, var(--color-sky-1) 72%, var(--color-sky-3) 79%, var(--color-sky-5) 87%, transparent);
+}
+.footer-title {
+  color: var(--color-canvas);
+  font-size: clamp(2.375rem, 12vw, 4.25rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+}
+.footer-title > span { display: block; }
+@media (min-width: 64rem) { .footer-title { font-size: clamp(4rem, 6vw, 5.375rem); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="armed"] :is(.footer-night, .footer-glow, .footer-title > span, .footer-item, .footer-mark) { opacity: 0; }
+  [data-motion="play"] {
+    .footer-dome { display: block; animation: footer-rise 1.15s cubic-bezier(0.55, 0.1, 0.6, 0.9) both; }
+    .footer-night { animation: settle 250ms 850ms linear both; }
+    .footer-glow { animation: footer-dawn 1.4s 900ms ease-out both; }
+    .footer-title > span { animation: footer-line 800ms calc(700ms + var(--i) * 110ms) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .footer-item { animation: footer-up 600ms calc(950ms + var(--i) * 60ms) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .mark-ring { animation: footer-sweep 1s 850ms cubic-bezier(0.5, 0, 0.2, 1) both; }
+    .mark-beam { transform-origin: 415px 0; animation: footer-beam 500ms 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .mark-column { animation: footer-column 600ms calc(1.25s + var(--i) * 90ms) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .mark-dome { animation: footer-column 700ms 1.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  }
+}
+@keyframes footer-rise { from { transform: scale(0); } to { transform: scale(1.8); } }
+@keyframes footer-dawn { from { opacity: 0; transform: translateY(25%) scale(0.6); } }
+@keyframes footer-line { from { opacity: 0; clip-path: inset(0 0 100%); transform: translateY(70%); } to { opacity: 1; clip-path: inset(-10% -10% -25%); } }
+@keyframes footer-up { from { opacity: 0; transform: translateY(1rem); } }
+@keyframes footer-sweep { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes footer-beam { from { opacity: 0; transform: scaleX(0); } }
+@keyframes footer-column { from { opacity: 0; transform: translateY(90px); } }
+
+/* The one authored motion inside the app: a short fade when a quiz question changes. */
 @keyframes settle {
   from { opacity: 0; }
   to { opacity: 1; }
